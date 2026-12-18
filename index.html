@@ -89,6 +89,21 @@
     -webkit-user-drag: none;
     user-drag: none;
     pointer-events: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body.is-dragging,
+  body.is-dragging .board-scroll,
+  body.is-dragging .pool-list,
+  body.is-dragging .card-filled,
+  body.is-dragging .pool-item {
+    touch-action: none !important;
+  }
+
+  .card-slot.selected-slot .card-filled {
+    touch-action: none;
   }
 
   /* 纵向氛围绘景长卷 Canvas */
@@ -2249,6 +2264,7 @@
   function startDrag(songId, fromSlotId, clientX, clientY) {
     const sv = getSongView(songMap.get(songId));
     dragState = { songId, fromSlotId, x: clientX, y: clientY, active: true, hoveredSlot: null };
+    document.body.classList.add('is-dragging');
     $('ghostImg').src = sv.cover || '';
     $('ghostImg').style.display = sv.cover ? 'block' : 'none';
     $('ghostName').textContent = sv.title;
@@ -2279,6 +2295,7 @@
   function endDrag(cancel = false) {
     if (!dragState) return;
     stopEdgeScroll();
+    document.body.classList.remove('is-dragging');
     dragGhost.style.display = 'none';
     if (dragState.hoveredSlot) dragState.hoveredSlot.classList.remove('drag-over');
 
@@ -2385,8 +2402,8 @@
   });
 
   // 移动端顺滑起拖引擎：
-  // 1. 待选区左侧手柄 + 封面缩略图区域（touch-action:none）：移动 >= 4px 或按住 90ms 零阻塞起拖
-  // 2. 其余区域与展板卡牌（touch-action:pan-y）：横向轻滑（>= 8px 且横向占优）零等待起拖；短按 130ms（14px 抖动容差）起拖；纵向滑动保持原生丝滑滚动
+  // 1. 待选区手柄/封面缩略图，以及展板已选中卡牌：touchstart 直接 preventDefault，彻底阻断浏览器滚屏/长按存图抢占，轻滑 3px 或按住 80ms 必定起拖
+  // 2. 展板未选中卡牌与待选区文字区：横向轻滑（>= 6px）零延迟起拖；短按 115ms（14px 抖动容差）起拖；快速纵向滑动保持原生滚屏
   let touchPending = null;
 
   function triggerTouchLift(tp) {
@@ -2405,8 +2422,14 @@
       if (e.target.closest('button')) return;
       lastTouchTs = Date.now();
       const t = e.touches[0];
-      const isInstant = !!(instantHandleSelector && e.target.closest(instantHandleSelector));
-      const holdMs = isInstant ? 90 : 130;
+      const isSelectedCard = !!(fromSlotId && selectedSlotId === fromSlotId);
+      const isInstant = isSelectedCard || !!(instantHandleSelector && e.target.closest(instantHandleSelector));
+      const holdMs = isInstant ? 80 : 115;
+
+      // 在即拖热区（手柄、缩略图、已选中卡牌）立即阻断默认行为，彻底防止移动端浏览器抢走手势或弹出图片菜单
+      if (isInstant && e.cancelable) {
+        e.preventDefault();
+      }
 
       const tp = {
         songId,
@@ -2424,13 +2447,13 @@
       };
       tp.timer = setTimeout(() => triggerTouchLift(tp), holdMs);
       touchPending = tp;
-    }, { passive: true });
+    }, { passive: false });
   }
 
   window.addEventListener('touchmove', (e) => {
     lastTouchTs = Date.now();
     if (dragState) {
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
       const t = e.touches[0];
       if (t) updateDragPos(t.clientX, t.clientY);
       return;
@@ -2447,20 +2470,20 @@
     const absY = Math.abs(dy);
     const dist = Math.hypot(dx, dy);
 
-    if (dist >= 4) touchPending.moved = true;
+    if (dist >= 5) touchPending.moved = true;
 
     if (touchPending.isInstant) {
-      // 左侧手柄/缩略图区：任意方向轻滑 >= 4px 立刻起拖
-      if (dist >= 4) {
-        e.preventDefault();
+      // 即拖热区：始终阻止默认滚动，移动 >= 3px 立刻起拖
+      if (e.cancelable) e.preventDefault();
+      if (dist >= 3) {
         triggerTouchLift(touchPending);
       }
       return;
     }
 
-    // 非手柄区：横向滑动（非滚屏方向）立即零延迟起拖
-    if (absX >= 8 && absX > absY * 1.15) {
-      e.preventDefault();
+    // 非即拖热区：横向滑动立即零延迟起拖
+    if (absX >= 6 && absX > absY * 1.1) {
+      if (e.cancelable) e.preventDefault();
       triggerTouchLift(touchPending);
       return;
     }
