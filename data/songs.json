@@ -227,8 +227,8 @@
     "isLive": false,
     "liveName": "",
     "artist": "ヰ世界情緒",
-    "cover": "",
-    "source": "itunes_fallback"
+    "cover": "./covers/orig_4bb48bba.webp",
+    "source": "local"
   },
   {
     "id": "orig_19ca7ac3",
