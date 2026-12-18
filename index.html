@@ -44,6 +44,47 @@
     -webkit-user-select: none;
   }
 
+
+  :root {
+    color-scheme: dark;
+  }
+
+  /* 细线暗金自定义滚动条（兼容 Chrome/Edge/Safari/Firefox） */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(226, 204, 160, 0.24) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(226, 204, 160, 0.22);
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(226, 204, 160, 0.46);
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
   img:not(.allow-save) {
     -webkit-user-drag: none;
     user-drag: none;
@@ -1462,12 +1503,27 @@
     return url.toString();
   }
 
+  function stripFeat(s) {
+    return (s || '')
+      .replace(/[（(][^()（）]*(?:feat|live|ver|remix|instrumental|off vocal)[^()（）]*[）)]/gi, '')
+      .replace(/feat\..*$/i, '')
+      .trim();
+  }
+
+  function lookupItunesCover(title) {
+    const k1 = normKey(title);
+    if (itunesCovers[k1]) return itunesCovers[k1];
+    const k2 = normKey(stripFeat(title));
+    if (k2 && itunesCovers[k2]) return itunesCovers[k2];
+    return '';
+  }
+
   // 获取歌曲生效后的显示信息与封面（本地 WebP -> 自定义封面 -> Apple Music 兜底 -> 默认封面 -> 空）
   function getSongView(song) {
     const ed = customEdits[song.id] || {};
     const title = ed.title !== undefined ? ed.title : song.title;
     const zh = ed.zh !== undefined ? ed.zh : (song.zh || '');
-    const cover = ed.customCover || song.cover || itunesCovers[normKey(song.title)] || defaultCover || '';
+    const cover = ed.customCover || song.cover || lookupItunesCover(song.title) || defaultCover || '';
     return { ...song, title, zh, cover };
   }
 
@@ -1513,30 +1569,80 @@
     fetchItunesFallbacks();
   }
 
-  // 仅为缺少本地封面的专辑曲静默拉取 Apple Music 官方高清图兜底
+  // JSONP 请求工具（绕过 Apple Music / iTunes 接口在 GitHub Pages 上的 CORS 拦截）
+  function jsonp(url, timeoutMs = 8000) {
+    return new Promise((resolve, reject) => {
+      const cbName = '__itunes_cb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      const script = document.createElement('script');
+      let done = false;
+      const cleanup = () => {
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try { delete window[cbName]; } catch { window[cbName] = undefined; }
+      };
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error('JSONP timeout'));
+      }, timeoutMs);
+      window[cbName] = (data) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        cleanup();
+        resolve(data);
+      };
+      script.onerror = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        cleanup();
+        reject(new Error('JSONP error'));
+      };
+      script.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cbName;
+      document.head.appendChild(script);
+    });
+  }
+
+  // 为缺少本地封面的专辑曲/联动曲静默拉取 Apple Music 官方高清图兜底
   async function fetchItunesFallbacks() {
     const needFallback = songs.some(s => !s.cover);
     if (!needFallback) return;
-    try {
-      const url = 'https://itunes.apple.com/lookup?id=1542902428&entity=song&limit=200&country=JP';
-      const resp = await fetch(url);
-      if (!resp.ok) return;
-      const json = await resp.json();
-      let updated = false;
-      for (const r of (json.results || [])) {
+
+    const endpoints = [
+      'https://itunes.apple.com/lookup?id=1542902428&entity=song&limit=200&country=JP',
+      'https://itunes.apple.com/search?term=' + encodeURIComponent('ヰ世界情緒') + '&entity=song&limit=200&country=JP',
+    ];
+
+    let updated = false;
+    const ingestResults = (results) => {
+      for (const r of (results || [])) {
         if (r.wrapperType === 'track' && r.trackName && r.artworkUrl100) {
           const art = r.artworkUrl100.replace(/100x100bb\./, '600x600bb.');
-          const k = normKey(r.trackName);
-          if (!itunesCovers[k]) {
-            itunesCovers[k] = art;
-            updated = true;
+          const k1 = normKey(r.trackName);
+          const k2 = normKey(stripFeat(r.trackName));
+          // 优先保留非 Live 版本封面
+          const isLiveTrack = /live|anima|candy live/i.test(r.trackName + ' ' + (r.collectionName || ''));
+          if (k1 && (!itunesCovers[k1] || !isLiveTrack)) {
+            if (!itunesCovers[k1]) updated = true;
+            itunesCovers[k1] = art;
+          }
+          if (k2 && (!itunesCovers[k2] || !isLiveTrack)) {
+            if (!itunesCovers[k2]) updated = true;
+            itunesCovers[k2] = art;
           }
         }
       }
-      if (updated) renderAll();
-    } catch {
-      // 离线或跨域失败时静默忽略
+    };
+
+    const settled = await Promise.allSettled(endpoints.map(u => jsonp(u)));
+    for (const res of settled) {
+      if (res.status === 'fulfilled' && res.value) {
+        ingestResults(res.value.results);
+      }
     }
+
+    if (updated) renderAll();
   }
 
   // 渲染 13x4 展板 + 顶行同尺寸大小王
