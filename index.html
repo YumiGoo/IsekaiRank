@@ -317,6 +317,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
+    padding: 2px;
     font-family: "Times New Roman", Georgia, serif;
     font-size: clamp(12px, 1.8vw, 16px);
     font-weight: 600;
@@ -325,6 +327,23 @@
     border: 1px solid rgba(226, 204, 160, 0.09);
     border-radius: 6px;
     background: rgba(10, 13, 24, 0.42);
+    cursor: pointer;
+    transition: border-color 0.18s, color 0.18s, background 0.18s;
+    overflow: hidden;
+  }
+
+  .row-label:hover {
+    border-color: rgba(226, 204, 160, 0.36);
+    color: var(--gold-bright);
+    background: rgba(22, 27, 46, 0.72);
+  }
+
+  .row-label.has-long-text {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    font-size: clamp(9.5px, 1.25vw, 12px);
+    line-height: 1.18;
+    letter-spacing: 0;
+    word-break: break-all;
   }
 
   .suit-header {
@@ -332,12 +351,29 @@
     align-items: center;
     justify-content: center;
     height: 36px;
+    padding: 0 8px;
     border-radius: 7px;
     border: 1px solid rgba(226, 204, 160, 0.14);
     background: linear-gradient(180deg, rgba(16, 20, 36, 0.72), rgba(9, 12, 22, 0.78));
     font-size: 18px;
-    line-height: 1;
+    line-height: 1.15;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .suit-header:hover {
+    border-color: rgba(226, 204, 160, 0.42);
+    background: linear-gradient(180deg, rgba(24, 30, 52, 0.82), rgba(12, 16, 30, 0.86));
+  }
+
+  .suit-header.has-text {
+    font-size: clamp(11px, 1.55vw, 14px);
+    font-weight: 500;
+    letter-spacing: 0.04em;
   }
 
   .suit-spade { color: var(--spade); }
@@ -388,8 +424,9 @@
   }
 
   .empty-emblem {
-    width: 44cqw;
-    height: 44cqw;
+    width: 46cqw;
+    height: 46cqw;
+    padding: 0 4cqw;
     border-radius: 50%;
     border: 1px solid rgba(226, 204, 160, 0.14);
     box-shadow: inset 0 0 0 3px rgba(7, 9, 17, 0.5), inset 0 0 0 4px rgba(226, 204, 160, 0.08);
@@ -398,10 +435,20 @@
     justify-content: center;
     gap: 2cqw;
     font-family: "Times New Roman", Georgia, serif;
-    font-size: 11cqw;
-    color: rgba(226, 204, 160, 0.34);
-    letter-spacing: 0.04em;
+    font-size: 10.5cqw;
+    color: rgba(226, 204, 160, 0.36);
+    letter-spacing: 0.03em;
     pointer-events: none;
+    overflow: hidden;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .empty-emblem span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .card-slot.drag-over {
@@ -430,6 +477,8 @@
       inset 0 1px 0 rgba(255, 245, 224, 0.24),
       inset 0 -1px 0 rgba(0, 0, 0, 0.65);
     cursor: grab;
+    touch-action: pan-y;
+    -webkit-touch-callout: none;
   }
 
   .card-filled:active { cursor: grabbing; }
@@ -510,15 +559,31 @@
   .card-rank-tag {
     display: inline-flex;
     align-items: center;
-    gap: 2.5cqw;
+    gap: 2.2cqw;
     font-family: "Times New Roman", Georgia, serif;
     font-size: 9.2cqw;
     font-weight: 700;
-    line-height: 1;
+    line-height: 1.1;
     white-space: nowrap;
-    flex-shrink: 0;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
     letter-spacing: 0.02em;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  }
+
+  .card-rank-tag .rank-part,
+  .card-rank-tag .suit-part {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card-rank-tag.is-custom-long {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    font-size: 7.6cqw;
+    font-weight: 600;
   }
 
   .card-live-pill {
@@ -861,13 +926,15 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 8px 6px 4px;
+    padding: 6px 8px 6px 2px;
     border-radius: 6px;
     border: 1px solid rgba(226, 204, 160, 0.12);
     background: rgba(14, 18, 32, 0.78);
     cursor: grab;
     transition: border-color 0.16s, background 0.16s;
     min-width: 0;
+    touch-action: pan-y;
+    -webkit-touch-callout: none;
   }
 
   .pool-item:hover {
@@ -881,14 +948,15 @@
   }
 
   .drag-grip {
-    width: 22px;
+    width: 28px;
     align-self: stretch;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(226, 204, 160, 0.36);
+    color: rgba(226, 204, 160, 0.42);
     flex-shrink: 0;
     touch-action: none;
+    -webkit-touch-callout: none;
     cursor: grab;
   }
 
@@ -909,6 +977,101 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* 标签编辑弹窗专用排版 */
+  .toggle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--line-subtle);
+    background: rgba(6, 8, 15, 0.6);
+    margin-bottom: 14px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-main);
+    cursor: pointer;
+  }
+
+  .toggle-row small {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .switch-input {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1px solid var(--line-gold);
+    background: rgba(14, 18, 32, 0.9);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .switch-input::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(226, 204, 160, 0.55);
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .switch-input:checked {
+    background: rgba(226, 204, 160, 0.26);
+    border-color: var(--gold-bright);
+  }
+
+  .switch-input:checked::after {
+    transform: translateX(16px);
+    background: var(--gold-bright);
+  }
+
+  .label-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .label-grid-ranks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .label-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .label-cell-badge {
+    width: 24px;
+    text-align: center;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    flex-shrink: 0;
   }
 
   .pool-thumb img {
@@ -1196,7 +1359,8 @@
       --dock-size: 56vw;
     }
     .board-scroll { padding: 12px 8px 32px; }
-    .board-grid { grid-template-columns: 22px repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .board-grid { grid-template-columns: 26px repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .drag-grip { width: 34px; }
   }
 </style>
 </head>
@@ -1211,6 +1375,10 @@
   </div>
 
   <div class="top-actions">
+    <button class="btn" id="labelsBtn" title="编辑花色、点数与 JOKER 文本">
+      <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+      <span class="hide-sm">牌面标签</span>
+    </button>
     <button class="btn btn-gold" id="shareBtn" title="复制当前排布分享链接">
       <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
       <span class="hide-sm">分享排布</span>
@@ -1288,6 +1456,75 @@
 <div id="dragGhost">
   <img id="ghostImg" src="" alt="" />
   <div class="ghost-name" id="ghostName"></div>
+</div>
+
+<!-- 花色 / 点数 / JOKER 文本编辑弹窗 -->
+<div class="modal-backdrop" id="labelModal">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-head">
+      <span class="modal-title">编辑花色、点数与 JOKER 文本</span>
+      <button class="btn btn-icon" id="closeLabelModal">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="toggle-list">
+      <label class="toggle-row">
+        <span>同步花色文本到卡牌左上角<small>关闭时仅修改列标，卡牌左上角保持原花色符号</small></span>
+        <input type="checkbox" class="switch-input" id="syncSuitToggle" />
+      </label>
+      <label class="toggle-row">
+        <span>同步点数文本到卡牌左上角<small>关闭时仅修改行标，卡牌左上角保持原点数</small></span>
+        <input type="checkbox" class="switch-input" id="syncRankToggle" />
+      </label>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">JOKER 文本（直接显示于大小王卡面左上角与空槽）</label>
+      <div class="label-grid-2">
+        <div class="label-cell">
+          <span class="label-cell-badge" style="color:#f4d698;">J1</span>
+          <input type="text" class="field-input" id="lbl_joker_color" placeholder="JOKER" />
+        </div>
+        <div class="label-cell">
+          <span class="label-cell-badge" style="color:#ced8ec;">J2</span>
+          <input type="text" class="field-input" id="lbl_joker_bw" placeholder="JOKER" />
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">四花色列标文本（点击展板上的花色栏也可直接编辑）</label>
+      <div class="label-grid-2">
+        <div class="label-cell">
+          <span class="label-cell-badge suit-spade">♠</span>
+          <input type="text" class="field-input" id="lbl_suit_S" placeholder="♠" />
+        </div>
+        <div class="label-cell">
+          <span class="label-cell-badge suit-heart">♥</span>
+          <input type="text" class="field-input" id="lbl_suit_H" placeholder="♥" />
+        </div>
+        <div class="label-cell">
+          <span class="label-cell-badge suit-club">♣</span>
+          <input type="text" class="field-input" id="lbl_suit_C" placeholder="♣" />
+        </div>
+        <div class="label-cell">
+          <span class="label-cell-badge suit-diamond">♦</span>
+          <input type="text" class="field-input" id="lbl_suit_D" placeholder="♦" />
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">十三点数行标文本（点击展板左侧点数也可直接编辑）</label>
+      <div class="label-grid-ranks" id="rankLabelInputs"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" id="resetLabelsBtn">恢复默认</button>
+      <button class="btn btn-gold" id="saveLabelsBtn">保存并应用</button>
+    </div>
+  </div>
 </div>
 
 <!-- 单卡编辑弹窗 -->
@@ -1380,8 +1617,8 @@
 
   // 全部 54 个固定牌位列表（索引 0..53，用于紧凑 URL 分享编码）
   const ALL_SLOTS = [
-    { id: 'joker_color', label: 'JOKER 彩', shortRank: 'JOKER 彩', suit: null, color: '#f4d698' },
-    { id: 'joker_bw',    label: 'JOKER 白', shortRank: 'JOKER 白', suit: null, color: '#ced8ec' },
+    { id: 'joker_color', label: 'JOKER', shortRank: 'JOKER', suit: null, color: '#f4d698' },
+    { id: 'joker_bw',    label: 'JOKER', shortRank: 'JOKER', suit: null, color: '#ced8ec' },
   ];
   for (const r of RANKS) {
     for (const s of SUITS) {
@@ -1401,12 +1638,24 @@
   const LS_CUSTOM = 'isekai_cards_v2_custom';
   const LS_DEFAULT_COVER = 'isekai_cards_v2_default_cover';
   const LS_DOCK = 'isekai_cards_v2_dock';
+  const LS_LABELS = 'isekai_cards_v2_labels';
+
+  function makeDefaultLabels() {
+    return {
+      suits: { S: '♠', H: '♥', C: '♣', D: '♦' },
+      ranks: Object.fromEntries(RANKS.map(r => [r, r])),
+      jokers: { joker_color: 'JOKER', joker_bw: 'JOKER' },
+      syncSuitToCard: false,
+      syncRankToCard: false,
+    };
+  }
 
   // 运行时状态
   let songs = [];
   let songMap = new Map();
   let board = {}; // slotId -> songId
   let customEdits = {}; // songId -> { title?, zh?, customCover? }
+  let labelsConfig = makeDefaultLabels();
   let itunesCovers = {}; // normTitle -> url
   let defaultCover = localStorage.getItem(LS_DEFAULT_COVER) || '';
   let activeCat = 'all';
@@ -1435,10 +1684,86 @@
     showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
   }
 
+  function normalizeLabelsConfig(raw) {
+    const def = makeDefaultLabels();
+    if (!raw || typeof raw !== 'object') return def;
+    return {
+      suits: { ...def.suits, ...(raw.suits || {}) },
+      ranks: { ...def.ranks, ...(raw.ranks || {}) },
+      jokers: { ...def.jokers, ...(raw.jokers || {}) },
+      syncSuitToCard: !!raw.syncSuitToCard,
+      syncRankToCard: !!raw.syncRankToCard,
+    };
+  }
+
+  function getSuitHeaderText(suitKey) {
+    const v = labelsConfig.suits[suitKey];
+    const def = SUITS.find(s => s.key === suitKey)?.sym || suitKey;
+    return (v !== undefined && v.trim() !== '') ? v.trim() : def;
+  }
+
+  function getRankHeaderText(rankKey) {
+    const v = labelsConfig.ranks[rankKey];
+    return (v !== undefined && v.trim() !== '') ? v.trim() : rankKey;
+  }
+
+  function getJokerText(slotId) {
+    const v = labelsConfig.jokers[slotId];
+    return (v !== undefined && v.trim() !== '') ? v.trim() : 'JOKER';
+  }
+
+  function getCardCornerDisplay(slot) {
+    if (!slot.suit) {
+      return { rankText: getJokerText(slot.id), suitText: '' };
+    }
+    const rankText = labelsConfig.syncRankToCard ? getRankHeaderText(slot.shortRank) : slot.shortRank;
+    const suitText = labelsConfig.syncSuitToCard ? getSuitHeaderText(slot.suit.key) : slot.suit.sym;
+    return { rankText, suitText };
+  }
+
+  function hasCustomLabels() {
+    const def = makeDefaultLabels();
+    if (labelsConfig.syncSuitToCard || labelsConfig.syncRankToCard) return true;
+    for (const k of Object.keys(def.suits)) {
+      if (getSuitHeaderText(k) !== def.suits[k]) return true;
+    }
+    for (const k of Object.keys(def.ranks)) {
+      if (getRankHeaderText(k) !== def.ranks[k]) return true;
+    }
+    for (const k of Object.keys(def.jokers)) {
+      if (getJokerText(k) !== def.jokers[k]) return true;
+    }
+    return false;
+  }
+
+  function encodeLabelsToToken() {
+    if (!hasCustomLabels()) return '';
+    const json = JSON.stringify(labelsConfig);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeTokenToLabels(token) {
+    try {
+      let b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const raw = JSON.parse(new TextDecoder().decode(bytes));
+      return normalizeLabelsConfig(raw);
+    } catch {
+      return null;
+    }
+  }
+
   // 加载本地持久化数据
   function loadLocalState() {
     try { board = JSON.parse(localStorage.getItem(LS_BOARD) || '{}') || {}; } catch { board = {}; }
     try { customEdits = JSON.parse(localStorage.getItem(LS_CUSTOM) || '{}') || {}; } catch { customEdits = {}; }
+    try { labelsConfig = normalizeLabelsConfig(JSON.parse(localStorage.getItem(LS_LABELS) || 'null')); } catch { labelsConfig = makeDefaultLabels(); }
     const savedDock = localStorage.getItem(LS_DOCK);
     if (savedDock && ['bottom', 'left', 'right'].includes(savedDock)) {
       setDock(savedDock, false);
@@ -1453,6 +1778,10 @@
 
   function saveCustomEdits() {
     localStorage.setItem(LS_CUSTOM, JSON.stringify(customEdits));
+  }
+
+  function saveLabelsConfig() {
+    localStorage.setItem(LS_LABELS, JSON.stringify(labelsConfig));
   }
 
   // URL 参数分享编解码（无后端分享：?p=slotIdx:songId,... Base64URL）
@@ -1497,9 +1826,12 @@
 
   function buildShareUrl() {
     const token = encodeBoardToToken();
+    const lToken = encodeLabelsToToken();
     const url = new URL(window.location.href);
     if (token) url.searchParams.set('p', token);
     else url.searchParams.delete('p');
+    if (lToken) url.searchParams.set('l', lToken);
+    else url.searchParams.delete('l');
     return url.toString();
   }
 
@@ -1549,8 +1881,13 @@
     }
     songMap = new Map(songs.map(s => [s.id, s]));
 
-    // 检查 URL 分享参数 ?p=
+    // 检查 URL 分享参数 ?p= 与自定义标签 ?l=
     const params = new URLSearchParams(window.location.search);
+    const sharedLabels = params.get('l');
+    if (sharedLabels) {
+      const decodedLabels = decodeTokenToLabels(sharedLabels);
+      if (decodedLabels) labelsConfig = decodedLabels;
+    }
     const sharedToken = params.get('p');
     if (sharedToken) {
       const decoded = decodeTokenToBoard(sharedToken);
@@ -1652,27 +1989,35 @@
     // Row 0: 大小王（居中两列，完全同尺寸）
     const jLabel = document.createElement('div');
     jLabel.className = 'row-label';
+    jLabel.title = '点击编辑 JOKER 文本';
     jLabel.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="1.5"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/></svg>';
+    jLabel.addEventListener('click', () => openLabelModal('lbl_joker_color'));
     boardGrid.appendChild(jLabel);
     boardGrid.appendChild(document.createElement('div'));
     boardGrid.appendChild(createSlotEl(ALL_SLOTS[0]));
     boardGrid.appendChild(createSlotEl(ALL_SLOTS[1]));
     boardGrid.appendChild(document.createElement('div'));
 
-    // Row 1: 四花色极简列标
+    // Row 1: 四花色极简列标（点击可编辑）
     boardGrid.appendChild(document.createElement('div'));
     for (const s of SUITS) {
+      const text = getSuitHeaderText(s.key);
       const sh = document.createElement('div');
-      sh.className = `suit-header ${s.cls}`;
-      sh.textContent = s.sym;
+      sh.className = `suit-header ${s.cls}` + (text.length > 2 ? ' has-text' : '');
+      sh.textContent = text;
+      sh.title = '点击编辑花色文本';
+      sh.addEventListener('click', () => openLabelModal(`lbl_suit_${s.key}`));
       boardGrid.appendChild(sh);
     }
 
-    // Row 2..14: A ~ 2
+    // Row 2..14: A ~ 2（点击可编辑）
     for (const r of RANKS) {
+      const text = getRankHeaderText(r);
       const rl = document.createElement('div');
-      rl.className = 'row-label';
-      rl.textContent = r;
+      rl.className = 'row-label' + (text.length > 2 || /[^A-Za-z0-9]/.test(text) ? ' has-long-text' : '');
+      rl.textContent = text;
+      rl.title = '点击编辑点数文本';
+      rl.addEventListener('click', () => openLabelModal(`lbl_rank_${r}`));
       boardGrid.appendChild(rl);
       for (const s of SUITS) {
         const slotObj = ALL_SLOTS[SLOT_INDEX_MAP[`${s.key}_${r}`]];
@@ -1690,10 +2035,16 @@
     el.dataset.slot = slot.id;
     if (selectedSlotId === slot.id) el.classList.add('selected-slot');
 
+    const corner = getCardCornerDisplay(slot);
+    const isCornerLong = (corner.rankText + corner.suitText).length > 5;
     const songId = board[slot.id];
     if (!songId || !songMap.has(songId)) {
       el.classList.add('empty');
-      el.innerHTML = `<div class="empty-emblem">${slot.suit ? `<span class="${slot.suit.cls}">${slot.suit.sym}</span><span>${slot.shortRank}</span>` : `<span>JOKER</span>`}</div>`;
+      el.innerHTML = `<div class="empty-emblem">${
+        slot.suit
+          ? `<span class="${slot.suit.cls}">${escapeHtml(corner.suitText)}</span><span>${escapeHtml(corner.rankText)}</span>`
+          : `<span>${escapeHtml(corner.rankText)}</span>`
+      }</div>`;
       el.addEventListener('click', () => onSlotClick(slot.id));
     } else {
       const sv = getSongView(songMap.get(songId));
@@ -1703,8 +2054,8 @@
       card.dataset.slotId = slot.id;
 
       const rankHtml = slot.suit
-        ? `<span style="color:${slot.color}">${slot.shortRank}</span><span class="${slot.suit.cls}">${slot.suit.sym}</span>`
-        : `<span style="color:${slot.color}">${slot.shortRank}</span>`;
+        ? `<span class="rank-part" style="color:${slot.color}">${escapeHtml(corner.rankText)}</span><span class="suit-part ${slot.suit.cls}">${escapeHtml(corner.suitText)}</span>`
+        : `<span class="rank-part" style="color:${slot.color}">${escapeHtml(corner.rankText)}</span>`;
 
       card.innerHTML = `
         ${sv.cover ? `<div class="card-ambient" style="background-image:url('${sv.cover.replace(/'/g, "\\'")}')"></div>` : ''}
@@ -1712,7 +2063,7 @@
         <div class="card-inner-frame"></div>
         <div class="card-sheen"></div>
         <div class="card-head">
-          <div class="card-rank-tag">
+          <div class="card-rank-tag${isCornerLong ? ' is-custom-long' : ''}">
             ${rankHtml}
             ${sv.isLive ? `<span class="card-live-pill">LIVE</span>` : ''}
           </div>
@@ -1975,10 +2326,13 @@
     edgeScrollRaf = null;
   }
 
-  // 桌面端鼠标拖拽
+  // 桌面端鼠标拖拽（过滤移动端合成 mouse 事件避免双击）
   let mousePending = null;
+  let lastTouchTs = 0;
+
   function bindDesktopMouse(el, songId, fromSlotId, onClickFallback) {
     el.addEventListener('mousedown', (e) => {
+      if (Date.now() - lastTouchTs < 600) return;
       if (e.button !== 0) return;
       if (e.target.closest('button')) return;
       mousePending = { songId, fromSlotId, startX: e.clientX, startY: e.clientY, moved: false, onClickFallback };
@@ -1986,6 +2340,7 @@
   }
 
   window.addEventListener('mousemove', (e) => {
+    if (Date.now() - lastTouchTs < 600) return;
     if (dragState) {
       updateDragPos(e.clientX, e.clientY);
       return;
@@ -2001,6 +2356,7 @@
   });
 
   window.addEventListener('mouseup', () => {
+    if (Date.now() - lastTouchTs < 600) return;
     if (dragState) {
       endDrag(false);
       mousePending = null;
@@ -2021,63 +2377,119 @@
   });
 
   window.addEventListener('contextmenu', (e) => {
-    if (dragState) {
+    if (dragState || touchPending) {
       e.preventDefault();
-      endDrag(true);
+      if (dragState) endDrag(true);
       mousePending = null;
     }
   });
 
-  // 移动端防滚屏打断 Touch 拖拽
+  // 移动端顺滑起拖引擎：
+  // 1. 待选区左侧手柄 + 封面缩略图区域（touch-action:none）：移动 >= 4px 或按住 90ms 零阻塞起拖
+  // 2. 其余区域与展板卡牌（touch-action:pan-y）：横向轻滑（>= 8px 且横向占优）零等待起拖；短按 130ms（14px 抖动容差）起拖；纵向滑动保持原生丝滑滚动
   let touchPending = null;
-  function bindMobileTouch(el, songId, fromSlotId, instantHandleSelector) {
+
+  function triggerTouchLift(tp) {
+    if (!tp || tp.started || tp.canceled) return;
+    tp.started = true;
+    clearTimeout(tp.timer);
+    if (navigator.vibrate) {
+      try { navigator.vibrate(12); } catch {}
+    }
+    startDrag(tp.songId, tp.fromSlotId, tp.x, tp.y);
+  }
+
+  function bindMobileTouch(el, songId, fromSlotId, instantHandleSelector, onTapFallback) {
     el.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
       if (e.target.closest('button')) return;
+      lastTouchTs = Date.now();
       const t = e.touches[0];
-      const isHandle = instantHandleSelector && e.target.closest(instantHandleSelector);
-      if (isHandle) {
-        e.preventDefault();
-        startDrag(songId, fromSlotId, t.clientX, t.clientY);
-        return;
-      }
-      const timer = setTimeout(() => {
-        if (touchPending && !touchPending.canceled) {
-          touchPending.started = true;
-          startDrag(songId, fromSlotId, touchPending.x, touchPending.y);
-        }
-      }, 180);
-      touchPending = { x: t.clientX, y: t.clientY, startX: t.clientX, startY: t.clientY, timer, canceled: false, started: false };
-    }, { passive: false });
+      const isInstant = !!(instantHandleSelector && e.target.closest(instantHandleSelector));
+      const holdMs = isInstant ? 90 : 130;
+
+      const tp = {
+        songId,
+        fromSlotId,
+        isInstant,
+        onTapFallback,
+        x: t.clientX,
+        y: t.clientY,
+        startX: t.clientX,
+        startY: t.clientY,
+        moved: false,
+        canceled: false,
+        started: false,
+        timer: null,
+      };
+      tp.timer = setTimeout(() => triggerTouchLift(tp), holdMs);
+      touchPending = tp;
+    }, { passive: true });
   }
 
   window.addEventListener('touchmove', (e) => {
+    lastTouchTs = Date.now();
     if (dragState) {
       e.preventDefault();
       const t = e.touches[0];
       if (t) updateDragPos(t.clientX, t.clientY);
       return;
     }
-    if (touchPending && !touchPending.started) {
-      const t = e.touches[0];
-      touchPending.x = t.clientX;
-      touchPending.y = t.clientY;
-      if (Math.hypot(t.clientX - touchPending.startX, t.clientY - touchPending.startY) > 10) {
-        touchPending.canceled = true;
-        clearTimeout(touchPending.timer);
+    if (!touchPending || touchPending.canceled || touchPending.started) return;
+
+    const t = e.touches[0];
+    if (!t) return;
+    touchPending.x = t.clientX;
+    touchPending.y = t.clientY;
+    const dx = t.clientX - touchPending.startX;
+    const dy = t.clientY - touchPending.startY;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+    const dist = Math.hypot(dx, dy);
+
+    if (dist >= 4) touchPending.moved = true;
+
+    if (touchPending.isInstant) {
+      // 左侧手柄/缩略图区：任意方向轻滑 >= 4px 立刻起拖
+      if (dist >= 4) {
+        e.preventDefault();
+        triggerTouchLift(touchPending);
       }
+      return;
+    }
+
+    // 非手柄区：横向滑动（非滚屏方向）立即零延迟起拖
+    if (absX >= 8 && absX > absY * 1.15) {
+      e.preventDefault();
+      triggerTouchLift(touchPending);
+      return;
+    }
+
+    // 明显纵向滑动：判定为滚屏意图，让出原生滚动
+    if (absY > 14 && absY >= absX) {
+      touchPending.canceled = true;
+      clearTimeout(touchPending.timer);
     }
   }, { passive: false });
 
   window.addEventListener('touchend', () => {
-    if (touchPending) {
-      clearTimeout(touchPending.timer);
+    lastTouchTs = Date.now();
+    const tp = touchPending;
+    if (tp) {
+      clearTimeout(tp.timer);
       touchPending = null;
     }
-    if (dragState) endDrag(false);
+    if (dragState) {
+      endDrag(false);
+      return;
+    }
+    if (tp && !tp.moved && !tp.started && !tp.canceled && tp.onTapFallback) {
+      tp.onTapFallback();
+    }
   });
 
   window.addEventListener('touchcancel', () => {
+    lastTouchTs = Date.now();
     if (touchPending) {
       clearTimeout(touchPending.timer);
       touchPending = null;
@@ -2086,17 +2498,19 @@
   });
 
   function bindPoolDrag(itemEl, songId) {
-    bindDesktopMouse(itemEl, songId, null, () => {
+    const onSelect = () => {
       selectedSongId = (selectedSongId === songId) ? null : songId;
       selectedSlotId = null;
       renderAll();
-    });
-    bindMobileTouch(itemEl, songId, null, '.drag-grip');
+    };
+    bindDesktopMouse(itemEl, songId, null, onSelect);
+    bindMobileTouch(itemEl, songId, null, '.drag-grip, .pool-thumb', onSelect);
   }
 
   function bindCardDrag(cardEl, songId, slotId) {
-    bindDesktopMouse(cardEl, songId, slotId, () => onSlotClick(slotId));
-    bindMobileTouch(cardEl, songId, slotId, null);
+    const onTap = () => onSlotClick(slotId);
+    bindDesktopMouse(cardEl, songId, slotId, onTap);
+    bindMobileTouch(cardEl, songId, slotId, null, onTap);
   }
 
   // ========== 顶部与待选区控件 ==========
@@ -2256,6 +2670,68 @@
     });
   }
 
+  // ========== 花色 / 点数 / JOKER 标签编辑弹窗 ==========
+  function buildRankLabelInputs() {
+    const wrap = $('rankLabelInputs');
+    wrap.innerHTML = '';
+    for (const r of RANKS) {
+      const cell = document.createElement('div');
+      cell.className = 'label-cell';
+      cell.innerHTML = `<span class="label-cell-badge">${r}</span><input type="text" class="field-input" id="lbl_rank_${r}" placeholder="${r}" />`;
+      wrap.appendChild(cell);
+    }
+  }
+  buildRankLabelInputs();
+
+  function openLabelModal(focusInputId) {
+    $('syncSuitToggle').checked = !!labelsConfig.syncSuitToCard;
+    $('syncRankToggle').checked = !!labelsConfig.syncRankToCard;
+    $('lbl_joker_color').value = getJokerText('joker_color');
+    $('lbl_joker_bw').value = getJokerText('joker_bw');
+    for (const s of SUITS) {
+      $(`lbl_suit_${s.key}`).value = getSuitHeaderText(s.key);
+    }
+    for (const r of RANKS) {
+      $(`lbl_rank_${r}`).value = getRankHeaderText(r);
+    }
+    $('labelModal').classList.add('open');
+    if (focusInputId && $(focusInputId)) {
+      setTimeout(() => {
+        const inp = $(focusInputId);
+        inp.focus();
+        inp.select();
+      }, 40);
+    }
+  }
+
+  $('labelsBtn').addEventListener('click', () => openLabelModal(null));
+  $('closeLabelModal').addEventListener('click', () => $('labelModal').classList.remove('open'));
+  $('resetLabelsBtn').addEventListener('click', () => {
+    labelsConfig = makeDefaultLabels();
+    saveLabelsConfig();
+    openLabelModal(null);
+    renderBoard();
+    showToast('已恢复默认花色、点数与 JOKER 文本');
+  });
+  $('saveLabelsBtn').addEventListener('click', () => {
+    const next = makeDefaultLabels();
+    next.syncSuitToCard = $('syncSuitToggle').checked;
+    next.syncRankToCard = $('syncRankToggle').checked;
+    next.jokers.joker_color = $('lbl_joker_color').value.trim() || 'JOKER';
+    next.jokers.joker_bw = $('lbl_joker_bw').value.trim() || 'JOKER';
+    for (const s of SUITS) {
+      next.suits[s.key] = $(`lbl_suit_${s.key}`).value.trim() || s.sym;
+    }
+    for (const r of RANKS) {
+      next.ranks[r] = $(`lbl_rank_${r}`).value.trim() || r;
+    }
+    labelsConfig = next;
+    saveLabelsConfig();
+    $('labelModal').classList.remove('open');
+    renderBoard();
+    showToast('牌面标签已更新');
+  });
+
   // ========== 一键导出高清全图 PNG（同源无跨域污染） ==========
   $('exportBtn').addEventListener('click', exportFullPng);
   $('closeExportModal').addEventListener('click', () => $('exportModal').classList.remove('open'));
@@ -2353,6 +2829,8 @@
     const colX = (c) => padX + rowLabelW + gap + c * (cardW + gap);
 
     async function drawSlot(slot, x, y) {
+      const corner = getCardCornerDisplay(slot);
+      const cornerText = slot.suit ? `${corner.rankText} ${corner.suitText}` : corner.rankText;
       const sid = board[slot.id];
       drawRoundRect(ctx, x, y, cardW, cardH, 16);
       if (!sid || !songMap.has(sid)) {
@@ -2362,10 +2840,10 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.fillStyle = 'rgba(226, 204, 160, 0.28)';
-        ctx.font = '600 28px Georgia, serif';
+        ctx.font = cornerText.length > 6 ? '600 22px "PingFang SC", Georgia, serif' : '600 28px Georgia, serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(slot.label, x + cardW / 2, y + cardH / 2);
+        ctx.fillText(truncateText(ctx, cornerText, cardW - 44), x + cardW / 2, y + cardH / 2);
         return;
       }
 
@@ -2393,12 +2871,13 @@
       ctx.fillStyle = shade;
       ctx.fillRect(x, y, cardW, cardH);
 
-      // 顶部点数
+      // 顶部点数与花色（遵循同步设置）
       ctx.fillStyle = slot.color;
-      ctx.font = '700 26px Georgia, serif';
+      const maxCornerW = sv.isLive ? cardW - 96 : cardW - 36;
+      ctx.font = cornerText.length > 6 ? '600 21px "PingFang SC", Georgia, serif' : '700 26px Georgia, serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(slot.label, x + 18, y + 30);
+      ctx.fillText(truncateText(ctx, cornerText, maxCornerW), x + 18, y + 30);
 
       if (sv.isLive) {
         ctx.fillStyle = '#f0c27b';
@@ -2462,10 +2941,11 @@
     await drawSlot(ALL_SLOTS[0], colX(1), topTitleH);
     await drawSlot(ALL_SLOTS[1], colX(2), topTitleH);
 
-    // 绘制四花色列标
+    // 绘制四花色列标（使用自定义花色文本）
     const suitY = topTitleH + cardH + gap;
     SUITS.forEach((s, idx) => {
       const x = colX(idx);
+      const sText = getSuitHeaderText(s.key);
       drawRoundRect(ctx, x, suitY, cardW, suitRowH, 10);
       ctx.fillStyle = 'rgba(15, 19, 34, 0.85)';
       ctx.fill();
@@ -2473,21 +2953,22 @@
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.fillStyle = s.color;
-      ctx.font = '32px Georgia, serif';
+      ctx.font = sText.length > 2 ? '600 22px "PingFang SC", Georgia, serif' : '32px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(s.sym, x + cardW / 2, suitY + suitRowH / 2 + 2);
+      ctx.fillText(truncateText(ctx, sText, cardW - 24), x + cardW / 2, suitY + suitRowH / 2 + 1);
     });
 
-    // 绘制 13 行
+    // 绘制 13 行（使用自定义点数文本）
     const gridStartY = suitY + suitRowH + gap;
     for (let rIdx = 0; rIdx < RANKS.length; rIdx++) {
       const y = gridStartY + rIdx * (cardH + gap);
+      const rText = getRankHeaderText(RANKS[rIdx]);
       ctx.fillStyle = 'rgba(226, 204, 160, 0.72)';
-      ctx.font = '600 26px Georgia, serif';
+      ctx.font = rText.length > 2 ? '600 18px "PingFang SC", Georgia, serif' : '600 26px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(RANKS[rIdx], padX + rowLabelW / 2, y + cardH / 2);
+      ctx.fillText(truncateText(ctx, rText, rowLabelW + 10), padX + rowLabelW / 2, y + cardH / 2);
 
       for (let cIdx = 0; cIdx < SUITS.length; cIdx++) {
         const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${SUITS[cIdx].key}_${RANKS[rIdx]}`]];
