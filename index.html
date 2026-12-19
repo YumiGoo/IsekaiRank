@@ -24,6 +24,8 @@
     --live-accent: #f0c27b;
     --header-h: 52px;
     --dock-size: 320px;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --font-poker: "Times New Roman", Georgia, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   }
 
   * {
@@ -38,7 +40,7 @@
     height: 100%;
     background: var(--bg-deep);
     color: var(--text-main);
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-family: var(--font-ui);
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
@@ -334,7 +336,7 @@
     justify-content: center;
     text-align: center;
     padding: 2px;
-    font-family: "Times New Roman", Georgia, serif;
+    font-family: var(--font-poker);
     font-size: clamp(12px, 1.8vw, 16px);
     font-weight: 600;
     color: rgba(226, 204, 160, 0.72);
@@ -353,9 +355,18 @@
     background: rgba(22, 27, 46, 0.72);
   }
 
+  .row-label.has-cjk {
+    font-family: var(--font-ui);
+    font-size: clamp(12px, 1.6vw, 15px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
   .row-label.has-long-text {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    font-family: var(--font-ui);
     font-size: clamp(9.5px, 1.25vw, 12px);
+    font-weight: 500;
     line-height: 1.18;
     letter-spacing: 0;
     word-break: break-all;
@@ -396,7 +407,7 @@
   .suit-club { color: var(--club); }
   .suit-diamond { color: var(--diamond); }
 
-  /* 扑克牌卡槽（2:3 典藏比例 + Container Query） */
+  /* 扑克牌卡槽（2:3 比例 + Container Query） */
   .card-slot {
     position: relative;
     aspect-ratio: 2 / 3;
@@ -449,7 +460,7 @@
     align-items: center;
     justify-content: center;
     gap: 2cqw;
-    font-family: "Times New Roman", Georgia, serif;
+    font-family: var(--font-poker);
     font-size: 10.5cqw;
     color: rgba(226, 204, 160, 0.36);
     letter-spacing: 0.03em;
@@ -475,7 +486,7 @@
     box-shadow: 0 0 0 1.5px var(--gold-bright), 0 0 18px rgba(226, 204, 160, 0.3);
   }
 
-  /* 已填入典藏卡牌：环境色光晕 + 亚麻棉纸肌理 + 烫金双细框 + 扫光 */
+  /* 已填入卡牌：环境色光晕 + 亚麻棉纸肌理 + 烫金双细框 + 扫光 */
   .card-filled {
     position: relative;
     width: 100%;
@@ -565,6 +576,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 3cqw;
     height: 13.5cqw;
     min-height: 16px;
     margin-bottom: 3cqw;
@@ -574,11 +586,11 @@
   .card-rank-tag {
     display: inline-flex;
     align-items: center;
-    gap: 2.2cqw;
-    font-family: "Times New Roman", Georgia, serif;
+    gap: 2.4cqw;
+    font-family: var(--font-poker);
     font-size: 9.2cqw;
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1.15;
     white-space: nowrap;
     min-width: 0;
     flex: 1 1 auto;
@@ -595,10 +607,18 @@
     white-space: nowrap;
   }
 
-  .card-rank-tag.is-custom-long {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
-    font-size: 7.6cqw;
+  .card-rank-tag.is-cjk {
+    font-family: var(--font-ui);
+    font-size: 8.4cqw;
     font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .card-rank-tag.is-custom-long {
+    font-family: var(--font-ui);
+    font-size: 7.4cqw;
+    font-weight: 600;
+    letter-spacing: 0;
   }
 
   .card-live-pill {
@@ -612,10 +632,16 @@
     background: rgba(18, 14, 8, 0.65);
     color: var(--live-accent);
     line-height: 1;
-    margin-left: 2cqw;
+    margin-left: auto;
+    flex-shrink: 0;
+    transition: opacity 0.18s ease;
   }
 
   .card-actions {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
     display: flex;
     align-items: center;
     gap: 2.2cqw;
@@ -628,6 +654,12 @@
   .card-slot.selected-slot .card-actions {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  .card-filled:hover .card-live-pill,
+  .card-slot.selected-slot .card-live-pill {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .card-act-btn {
@@ -1349,6 +1381,10 @@
     display: none !important;
   }
 
+  body.screenshot-mode .card-live-pill {
+    opacity: 1 !important;
+  }
+
   body.screenshot-mode .workspace {
     height: 100%;
   }
@@ -1603,17 +1639,23 @@
 
 <!-- 导出全图预览弹窗 -->
 <div class="modal-backdrop" id="exportModal">
-  <div class="modal-box" style="max-width:620px;">
+  <div class="modal-box" style="max-width:740px;">
     <div class="modal-head">
-      <span class="modal-title">高清全图已生成</span>
-      <button class="btn btn-icon" id="closeExportModal">
-        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <span class="modal-title">高清全图</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="glow-tabs" id="exportOrientTabs">
+          <button class="glow-tab active" data-orient="portrait">竖版全图</button>
+          <button class="glow-tab" data-orient="landscape">横版全图</button>
+        </div>
+        <button class="btn btn-icon" id="closeExportModal">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
     </div>
     <img id="exportPreview" class="export-preview-img allow-save" src="" alt="排布全图" />
     <div class="modal-footer">
       <button class="btn" id="enterFullscreenBtn">纯净全屏浏览</button>
-      <a class="btn btn-gold" id="downloadPngLink" download="isekaijoucho-cards.png" style="text-decoration:none;">下载 PNG 原图</a>
+      <a class="btn btn-gold" id="downloadPngLink" download="isekaijoucho-cards-vertical.png" style="text-decoration:none;">下载 PNG 原图</a>
     </div>
   </div>
 </div>
@@ -2018,7 +2060,7 @@
     for (const s of SUITS) {
       const text = getSuitHeaderText(s.key);
       const sh = document.createElement('div');
-      sh.className = `suit-header ${s.cls}` + (text.length > 2 ? ' has-text' : '');
+      sh.className = `suit-header ${s.cls}` + (text.length > 1 || /[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? ' has-text' : '');
       sh.textContent = text;
       sh.title = '点击编辑花色文本';
       sh.addEventListener('click', () => openLabelModal(`lbl_suit_${s.key}`));
@@ -2029,7 +2071,8 @@
     for (const r of RANKS) {
       const text = getRankHeaderText(r);
       const rl = document.createElement('div');
-      rl.className = 'row-label' + (text.length > 2 || /[^A-Za-z0-9]/.test(text) ? ' has-long-text' : '');
+      const rlIsCjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(text);
+      rl.className = 'row-label' + (text.length > 2 ? ' has-long-text' : (rlIsCjk ? ' has-cjk' : ''));
       rl.textContent = text;
       rl.title = '点击编辑点数文本';
       rl.addEventListener('click', () => openLabelModal(`lbl_rank_${r}`));
@@ -2051,7 +2094,9 @@
     if (selectedSlotId === slot.id) el.classList.add('selected-slot');
 
     const corner = getCardCornerDisplay(slot);
-    const isCornerLong = (corner.rankText + corner.suitText).length > 5;
+    const cornerCombined = corner.rankText + corner.suitText;
+    const isCornerCjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(cornerCombined);
+    const isCornerLong = cornerCombined.length > 5;
     const songId = board[slot.id];
     if (!songId || !songMap.has(songId)) {
       el.classList.add('empty');
@@ -2078,10 +2123,10 @@
         <div class="card-inner-frame"></div>
         <div class="card-sheen"></div>
         <div class="card-head">
-          <div class="card-rank-tag${isCornerLong ? ' is-custom-long' : ''}">
+          <div class="card-rank-tag${isCornerLong ? ' is-custom-long' : (isCornerCjk ? ' is-cjk' : '')}">
             ${rankHtml}
-            ${sv.isLive ? `<span class="card-live-pill">LIVE</span>` : ''}
           </div>
+          ${sv.isLive ? `<span class="card-live-pill">LIVE</span>` : ''}
           <div class="card-actions">
             <button class="card-act-btn" data-act="edit" title="编辑曲目与封面">
               <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -2755,9 +2800,52 @@
     showToast('牌面标签已更新');
   });
 
-  // ========== 一键导出高清全图 PNG（同源无跨域污染） ==========
-  $('exportBtn').addEventListener('click', exportFullPng);
+  // ========== 一键导出高清全图 PNG（竖版 / 横版 + 站点二维码，零外部依赖） ==========
+  const QR_SITE_URL = 'https://yumigoo.github.io/IsekaiRank/';
+  const QR_SITE_MATRIX = [
+    '11111110111101000111001111111',
+    '10000010111011001010101000001',
+    '10111010001001111000001011101',
+    '10111010111100000100001011101',
+    '10111010001111111001001011101',
+    '10000010011000101001101000001',
+    '11111110101010101010101111111',
+    '00000000100011111110000000000',
+    '10110111010001111111101001011',
+    '00000101101000001111111110001',
+    '00011110101100101010110000110',
+    '10000000011101101011010010001',
+    '11100111010000010111000001100',
+    '01111001010101011001001000111',
+    '00111010011010101111010100111',
+    '01100001000111000000101100010',
+    '10001111111110001110010111010',
+    '01011000010111000100100101110',
+    '10010111100000011010101110100',
+    '00011101111010000110111000100',
+    '01001010011001011110111111100',
+    '00000000110001101000100011111',
+    '11111110100101001001101011010',
+    '10000010110010001010100011011',
+    '10111010000110110100111110100',
+    '10111010101010111101000011001',
+    '10111010101010100010000100101',
+    '10000010000111100000101111010',
+    '11111110100010010011101111010'
+  ];
+  let exportOrientation = 'portrait';
+
+  $('exportBtn').addEventListener('click', () => exportFullPng(exportOrientation));
   $('closeExportModal').addEventListener('click', () => $('exportModal').classList.remove('open'));
+  $('exportOrientTabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.glow-tab');
+    if (!tab) return;
+    const nextOrient = tab.dataset.orient;
+    if (nextOrient === exportOrientation && $('exportModal').classList.contains('open')) return;
+    exportOrientation = nextOrient;
+    $('exportOrientTabs').querySelectorAll('.glow-tab').forEach(t => t.classList.toggle('active', t === tab));
+    exportFullPng(exportOrientation);
+  });
   $('enterFullscreenBtn').addEventListener('click', () => {
     $('exportModal').classList.remove('open');
     document.body.classList.add('screenshot-mode');
@@ -2795,50 +2883,40 @@
     return s + '…';
   }
 
-  async function exportFullPng() {
-    showToast('正在渲染 1600px 典藏全图...');
-    const W = 1600;
-    const padX = 72;
-    const topTitleH = 110;
-    const rowLabelW = 54;
-    const gap = 22;
-    const cardW = Math.floor((W - padX * 2 - rowLabelW - gap * 4) / 4);
-    const cardH = Math.floor(cardW * 1.5);
-    const suitRowH = 62;
-    const totalH = topTitleH + cardH + gap + suitRowH + gap + RANKS.length * (cardH + gap) + 70;
+  function drawSiteQrCode(ctx, x, y, boxSize) {
+    const n = QR_SITE_MATRIX.length;
+    const quiet = 3;
+    const totalModules = n + quiet * 2;
+    const cell = boxSize / totalModules;
 
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = totalH;
-    const ctx = canvas.getContext('2d');
+    ctx.save();
+    drawRoundRect(ctx, x, y, boxSize, boxSize, Math.max(8, Math.round(boxSize * 0.08)));
+    ctx.fillStyle = '#f6f2e8';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(226, 204, 160, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
 
-    // 背景长卷渐变
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, totalH);
-    bgGrad.addColorStop(0, '#090d1a');
-    bgGrad.addColorStop(0.45, '#0d1122');
-    bgGrad.addColorStop(1, '#070911');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, totalH);
+    ctx.fillStyle = '#0b0e1a';
+    for (let r = 0; r < n; r++) {
+      const row = QR_SITE_MATRIX[r];
+      for (let c = 0; c < n; c++) {
+        if (row[c] === '1') {
+          const px = x + (c + quiet) * cell;
+          const py = y + (r + quiet) * cell;
+          ctx.fillRect(px, py, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+    }
+    ctx.restore();
+  }
 
-    // 柔光氛围
-    const orb1 = ctx.createRadialGradient(W * 0.2, totalH * 0.12, 20, W * 0.2, totalH * 0.12, 700);
-    orb1.addColorStop(0, 'rgba(92, 128, 214, 0.14)');
-    orb1.addColorStop(1, 'transparent');
-    ctx.fillStyle = orb1;
-    ctx.fillRect(0, 0, W, totalH);
-
-    const orb2 = ctx.createRadialGradient(W * 0.8, totalH * 0.52, 20, W * 0.8, totalH * 0.52, 760);
-    orb2.addColorStop(0, 'rgba(226, 178, 134, 0.11)');
-    orb2.addColorStop(1, 'transparent');
-    ctx.fillStyle = orb2;
-    ctx.fillRect(0, 0, W, totalH);
-
-    // 顶部展板标题
-    ctx.fillStyle = '#f4e4c1';
-    ctx.font = '600 32px "Hiragino Sans", "PingFang SC", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('ヰ世界情緒 · 54 CARDS COLLECTION', W / 2, 58);
+  async function exportFullPng(orientation = 'portrait') {
+    exportOrientation = orientation;
+    $('exportOrientTabs').querySelectorAll('.glow-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.orient === orientation);
+    });
+    showToast(orientation === 'landscape' ? '正在生成横版高清全图...' : '正在生成竖版高清全图...');
 
     // 预加载所有已填入卡牌图片
     const imgCache = new Map();
@@ -2849,24 +2927,36 @@
       }
     }));
 
-    const colX = (c) => padX + rowLabelW + gap + c * (cardW + gap);
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const FONT_UI = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
+    const FONT_POKER = '"Times New Roman", Georgia, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
+    const hasCjk = (s) => /[\u3040-\u30ff\u3400-\u9fff]/.test(s || '');
 
-    async function drawSlot(slot, x, y) {
+    function drawCardSlot(slot, x, y, cardW, cardH) {
+      const k = cardW / 320;
+      const radius = Math.max(10, Math.round(16 * k));
+      const pad = Math.max(10, Math.round(18 * k));
+      const headMidY = y + Math.round(29 * k);
+      const artY = y + Math.round(52 * k);
+      const artS = cardW - pad * 2;
       const corner = getCardCornerDisplay(slot);
       const cornerText = slot.suit ? `${corner.rankText} ${corner.suitText}` : corner.rankText;
       const sid = board[slot.id];
-      drawRoundRect(ctx, x, y, cardW, cardH, 16);
+
+      drawRoundRect(ctx, x, y, cardW, cardH, radius);
       if (!sid || !songMap.has(sid)) {
         ctx.fillStyle = 'rgba(12, 15, 26, 0.82)';
         ctx.fill();
         ctx.strokeStyle = 'rgba(226, 204, 160, 0.2)';
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = Math.max(1.2, 1.5 * k);
         ctx.stroke();
         ctx.fillStyle = 'rgba(226, 204, 160, 0.28)';
-        ctx.font = cornerText.length > 6 ? '600 22px "PingFang SC", Georgia, serif' : '600 28px Georgia, serif';
+        const emptyFs = Math.round((cornerText.length > 6 ? 21 : 27) * k);
+        ctx.font = `600 ${emptyFs}px ${hasCjk(cornerText) ? FONT_UI : FONT_POKER}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(truncateText(ctx, cornerText, cardW - 44), x + cardW / 2, y + cardH / 2);
+        ctx.fillText(truncateText(ctx, cornerText, cardW - pad * 2), x + cardW / 2, y + cardH / 2);
         return;
       }
 
@@ -2874,7 +2964,7 @@
       const img = imgCache.get(sid);
 
       ctx.save();
-      drawRoundRect(ctx, x, y, cardW, cardH, 16);
+      drawRoundRect(ctx, x, y, cardW, cardH, radius);
       ctx.clip();
       ctx.fillStyle = '#0e111f';
       ctx.fillRect(x, y, cardW, cardH);
@@ -2882,8 +2972,8 @@
       if (img) {
         ctx.save();
         ctx.globalAlpha = 0.34;
-        ctx.filter = 'blur(24px) saturate(1.4)';
-        ctx.drawImage(img, x - 30, y - 30, cardW + 60, cardH + 60);
+        ctx.filter = `blur(${Math.max(14, Math.round(24 * k))}px) saturate(1.4)`;
+        ctx.drawImage(img, x - 24, y - 24, cardW + 48, cardH + 48);
         ctx.restore();
       }
 
@@ -2894,27 +2984,28 @@
       ctx.fillStyle = shade;
       ctx.fillRect(x, y, cardW, cardH);
 
-      // 顶部点数与花色（遵循同步设置）
+      // 顶部点数与花色
       ctx.fillStyle = slot.color;
-      const maxCornerW = sv.isLive ? cardW - 96 : cardW - 36;
-      ctx.font = cornerText.length > 6 ? '600 21px "PingFang SC", Georgia, serif' : '700 26px Georgia, serif';
+      const liveReserve = sv.isLive ? Math.round(76 * k) : 0;
+      const maxCornerW = cardW - pad * 2 - liveReserve;
+      const cornerFs = Math.round((cornerText.length > 6 ? 20 : 25) * k);
+      ctx.font = `${hasCjk(cornerText) || cornerText.length > 6 ? 600 : 700} ${cornerFs}px ${hasCjk(cornerText) ? FONT_UI : FONT_POKER}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(truncateText(ctx, cornerText, maxCornerW), x + 18, y + 30);
+      ctx.fillText(truncateText(ctx, cornerText, maxCornerW), x + pad, headMidY);
 
       if (sv.isLive) {
         ctx.fillStyle = '#f0c27b';
-        ctx.font = '600 16px monospace';
+        ctx.font = `600 ${Math.max(10, Math.round(15 * k))}px monospace`;
         ctx.textAlign = 'right';
-        ctx.fillText('LIVE', x + cardW - 18, y + 30);
+        ctx.fillText('LIVE', x + cardW - pad, headMidY);
       }
 
       // 1:1 封面画芯
-      const artX = x + 18;
-      const artY = y + 54;
-      const artS = cardW - 36;
+      const artX = x + pad;
+      const artR = Math.max(6, Math.round(10 * k));
       ctx.save();
-      drawRoundRect(ctx, artX, artY, artS, artS, 10);
+      drawRoundRect(ctx, artX, artY, artS, artS, artR);
       ctx.clip();
       if (img) {
         const s = Math.min(img.width, img.height);
@@ -2925,86 +3016,309 @@
         ctx.fillStyle = '#121728';
         ctx.fillRect(artX, artY, artS, artS);
         ctx.fillStyle = 'rgba(226, 204, 160, 0.25)';
-        ctx.font = '72px Georgia, serif';
+        ctx.font = `${Math.round(70 * k)}px Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('ヰ', artX + artS / 2, artY + artS / 2);
       }
       ctx.restore();
 
-      drawRoundRect(ctx, artX, artY, artS, artS, 10);
+      drawRoundRect(ctx, artX, artY, artS, artS, artR);
       ctx.strokeStyle = 'rgba(226, 204, 160, 0.26)';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = Math.max(1, 1.5 * k);
       ctx.stroke();
 
-      // 底部固定双槽位歌名
-      const footerTop = artY + artS + 14;
+      // 底部歌名
+      const footerTop = artY + artS;
+      const footerH = y + cardH - footerTop;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#f3efe6';
-      ctx.font = '600 24px "Hiragino Sans", "PingFang SC", sans-serif';
-      ctx.fillText(truncateText(ctx, sv.title, cardW - 28), x + cardW / 2, footerTop + 22);
+      const titleFs = Math.max(13, Math.round(23 * k));
+      ctx.font = `600 ${titleFs}px ${FONT_UI}`;
+      const jpY = sv.zh ? footerTop + footerH * 0.36 : footerTop + footerH * 0.50;
+      ctx.fillText(truncateText(ctx, sv.title, cardW - Math.round(24 * k)), x + cardW / 2, jpY);
 
       if (sv.zh) {
         ctx.fillStyle = 'rgba(235, 229, 218, 0.65)';
-        ctx.font = '400 19px "PingFang SC", sans-serif';
-        ctx.fillText(truncateText(ctx, sv.zh, cardW - 28), x + cardW / 2, footerTop + 54);
+        const zhFs = Math.max(11, Math.round(18 * k));
+        ctx.font = `400 ${zhFs}px ${FONT_UI}`;
+        ctx.fillText(truncateText(ctx, sv.zh, cardW - Math.round(24 * k)), x + cardW / 2, footerTop + footerH * 0.72);
       }
 
       ctx.restore();
 
-      // 外框与内金框
-      drawRoundRect(ctx, x, y, cardW, cardH, 16);
-      ctx.strokeStyle = 'rgba(226, 204, 160, 0.42)';
-      ctx.lineWidth = 2;
+      // 外框
+      drawRoundRect(ctx, x, y, cardW, cardH, radius);
+      if (slot.id === 'joker_color') ctx.strokeStyle = 'rgba(244, 214, 152, 0.62)';
+      else if (slot.id === 'joker_bw') ctx.strokeStyle = 'rgba(206, 216, 236, 0.52)';
+      else ctx.strokeStyle = 'rgba(226, 204, 160, 0.42)';
+      ctx.lineWidth = Math.max(1.5, 2 * k);
       ctx.stroke();
     }
 
-    // 绘制大小王
-    await drawSlot(ALL_SLOTS[0], colX(1), topTitleH);
-    await drawSlot(ALL_SLOTS[1], colX(2), topTitleH);
+    function drawBackground(W, H) {
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#090d1a');
+      bgGrad.addColorStop(0.45, '#0d1122');
+      bgGrad.addColorStop(1, '#070911');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
 
-    // 绘制四花色列标（使用自定义花色文本）
-    const suitY = topTitleH + cardH + gap;
-    SUITS.forEach((s, idx) => {
-      const x = colX(idx);
-      const sText = getSuitHeaderText(s.key);
-      drawRoundRect(ctx, x, suitY, cardW, suitRowH, 10);
-      ctx.fillStyle = 'rgba(15, 19, 34, 0.85)';
+      const orb1 = ctx.createRadialGradient(W * 0.2, H * 0.14, 20, W * 0.2, H * 0.14, Math.max(W, H) * 0.35);
+      orb1.addColorStop(0, 'rgba(92, 128, 214, 0.14)');
+      orb1.addColorStop(1, 'transparent');
+      ctx.fillStyle = orb1;
+      ctx.fillRect(0, 0, W, H);
+
+      const orb2 = ctx.createRadialGradient(W * 0.82, H * 0.55, 20, W * 0.82, H * 0.55, Math.max(W, H) * 0.36);
+      orb2.addColorStop(0, 'rgba(226, 178, 134, 0.11)');
+      orb2.addColorStop(1, 'transparent');
+      ctx.fillStyle = orb2;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (orientation === 'portrait') {
+      const W = 1600;
+      const padX = 72;
+      const topTitleH = 110;
+      const rowLabelW = 54;
+      const gap = 22;
+      const cardW = Math.floor((W - padX * 2 - rowLabelW - gap * 4) / 4);
+      const cardH = Math.floor(cardW * 1.5);
+      const suitRowH = 62;
+      const footerH = 210;
+      const totalH = topTitleH + cardH + gap + suitRowH + gap + RANKS.length * (cardH + gap) + footerH;
+
+      canvas.width = W;
+      canvas.height = totalH;
+      drawBackground(W, totalH);
+
+      // 顶部标题
+      ctx.fillStyle = '#f4e4c1';
+      ctx.font = `600 32px ${FONT_UI}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ヰ世界情緒 · IsekaiRank', W / 2, 58);
+
+      const colX = (c) => padX + rowLabelW + gap + c * (cardW + gap);
+
+      // 大小王
+      drawCardSlot(ALL_SLOTS[0], colX(1), topTitleH, cardW, cardH);
+      drawCardSlot(ALL_SLOTS[1], colX(2), topTitleH, cardW, cardH);
+
+      // 四花色列标
+      const suitY = topTitleH + cardH + gap;
+      SUITS.forEach((s, idx) => {
+        const x = colX(idx);
+        const sText = getSuitHeaderText(s.key);
+        drawRoundRect(ctx, x, suitY, cardW, suitRowH, 10);
+        ctx.fillStyle = 'rgba(15, 19, 34, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(226, 204, 160, 0.18)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = s.color;
+        ctx.font = hasCjk(sText) || sText.length > 2 ? `600 ${sText.length > 4 ? 20 : 24}px ${FONT_UI}` : `32px ${FONT_POKER}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(truncateText(ctx, sText, cardW - 24), x + cardW / 2, suitY + suitRowH / 2 + 1);
+      });
+
+      // 13 行
+      const gridStartY = suitY + suitRowH + gap;
+      for (let rIdx = 0; rIdx < RANKS.length; rIdx++) {
+        const y = gridStartY + rIdx * (cardH + gap);
+        const rText = getRankHeaderText(RANKS[rIdx]);
+        ctx.fillStyle = 'rgba(226, 204, 160, 0.72)';
+        ctx.font = hasCjk(rText) || rText.length > 2 ? `600 ${rText.length > 2 ? 18 : 24}px ${FONT_UI}` : `600 26px ${FONT_POKER}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(truncateText(ctx, rText, rowLabelW + 10), padX + rowLabelW / 2, y + cardH / 2);
+
+        for (let cIdx = 0; cIdx < SUITS.length; cIdx++) {
+          const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${SUITS[cIdx].key}_${RANKS[rIdx]}`]];
+          drawCardSlot(slot, colX(cIdx), y, cardW, cardH);
+        }
+      }
+
+      // 底部二维码页脚
+      const footerY = gridStartY + RANKS.length * (cardH + gap) + 18;
+      ctx.strokeStyle = 'rgba(226, 204, 160, 0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padX, footerY);
+      ctx.lineTo(W - padX, footerY);
+      ctx.stroke();
+
+      const qrSize = 140;
+      const qrX = W - padX - qrSize;
+      const qrY = footerY + 26;
+      drawSiteQrCode(ctx, qrX, qrY, qrSize);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f4e4c1';
+      ctx.font = `600 30px ${FONT_UI}`;
+      ctx.fillText('IsekaiRank', padX, qrY + 34);
+
+      ctx.fillStyle = 'rgba(235, 229, 218, 0.68)';
+      ctx.font = `400 20px ${FONT_UI}`;
+      ctx.fillText('扫码排一副属于你的 54 张扑克牌', padX, qrY + 76);
+
+      ctx.fillStyle = 'rgba(226, 204, 160, 0.85)';
+      ctx.font = '500 19px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText(QR_SITE_URL, padX, qrY + 114);
+    } else {
+      // 横版：4 行花色 × 13 列点数 + 右侧同尺寸双 JOKER 与二维码铭牌列
+      const cardW = 192;
+      const cardH = 288;
+      const gap = 18;
+      const padX = 64;
+      const suitColW = 128;
+      const jokerGap = 34;
+      const topTitleH = 104;
+      const rankRowH = 52;
+      const padB = 58;
+
+      const W = padX + suitColW + gap + 13 * cardW + 12 * gap + jokerGap + cardW + padX;
+      const H = topTitleH + rankRowH + gap + 4 * cardH + 3 * gap + padB;
+
+      canvas.width = W;
+      canvas.height = H;
+      drawBackground(W, H);
+
+      // 顶部标题
+      ctx.fillStyle = '#f4e4c1';
+      ctx.font = `600 34px ${FONT_UI}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ヰ世界情緒 · IsekaiRank', W / 2, 54);
+
+      const gridLeftX = padX + suitColW + gap;
+      const rankColX = (rIdx) => gridLeftX + rIdx * (cardW + gap);
+      const suitRowY = (sIdx) => topTitleH + rankRowH + gap + sIdx * (cardH + gap);
+      const jokerColX = gridLeftX + 13 * cardW + 12 * gap + jokerGap;
+
+      // 顶部 13 点数列标
+      for (let rIdx = 0; rIdx < RANKS.length; rIdx++) {
+        const x = rankColX(rIdx);
+        const rText = getRankHeaderText(RANKS[rIdx]);
+        drawRoundRect(ctx, x, topTitleH, cardW, rankRowH, 8);
+        ctx.fillStyle = 'rgba(15, 19, 34, 0.82)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(226, 204, 160, 0.16)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(226, 204, 160, 0.84)';
+        ctx.font = hasCjk(rText) || rText.length > 2 ? `600 ${rText.length > 3 ? 18 : 22}px ${FONT_UI}` : `700 24px ${FONT_POKER}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(truncateText(ctx, rText, cardW - 18), x + cardW / 2, topTitleH + rankRowH / 2 + 1);
+      }
+
+      // 右侧 JOKER 列标
+      drawRoundRect(ctx, jokerColX, topTitleH, cardW, rankRowH, 8);
+      ctx.fillStyle = 'rgba(18, 22, 38, 0.86)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(226, 204, 160, 0.18)';
+      ctx.strokeStyle = 'rgba(244, 214, 152, 0.34)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#f4d698';
+      ctx.font = '700 20px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('JOKER', jokerColX + cardW / 2, topTitleH + rankRowH / 2 + 1);
+
+      // 4 行花色 + 52 张牌
+      for (let sIdx = 0; sIdx < SUITS.length; sIdx++) {
+        const s = SUITS[sIdx];
+        const y = suitRowY(sIdx);
+        const sText = getSuitHeaderText(s.key);
+
+        drawRoundRect(ctx, padX, y, suitColW, cardH, 12);
+        ctx.fillStyle = 'rgba(15, 19, 34, 0.84)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(226, 204, 160, 0.18)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = s.color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (sText.length <= 2) {
+          ctx.font = hasCjk(sText) ? `600 26px ${FONT_UI}` : `44px ${FONT_POKER}`;
+          ctx.fillText(sText, padX + suitColW / 2, y + cardH / 2);
+        } else {
+          ctx.font = `600 20px ${FONT_UI}`;
+          ctx.fillText(truncateText(ctx, sText, suitColW - 16), padX + suitColW / 2, y + cardH / 2);
+        }
+
+        for (let rIdx = 0; rIdx < RANKS.length; rIdx++) {
+          const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${s.key}_${RANKS[rIdx]}`]];
+          drawCardSlot(slot, rankColX(rIdx), y, cardW, cardH);
+        }
+      }
+
+      // 右侧第 1、2 行：双 JOKER 卡牌
+      drawCardSlot(ALL_SLOTS[0], jokerColX, suitRowY(0), cardW, cardH);
+      drawCardSlot(ALL_SLOTS[1], jokerColX, suitRowY(1), cardW, cardH);
+
+      // 右侧第 3–4 行合并区域：站点铭牌 + 二维码
+      const qrBoxY = suitRowY(2);
+      const qrBoxH = cardH * 2 + gap;
+      drawRoundRect(ctx, jokerColX, qrBoxY, cardW, qrBoxH, 12);
+      ctx.fillStyle = 'rgba(12, 16, 28, 0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(226, 204, 160, 0.28)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
-      ctx.fillStyle = s.color;
-      ctx.font = sText.length > 2 ? '600 22px "PingFang SC", Georgia, serif' : '32px Georgia, serif';
+
+      // 顶部『ヰ』印记
+      ctx.beginPath();
+      ctx.arc(jokerColX + cardW / 2, qrBoxY + 78, 34, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(226, 204, 160, 0.36)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#e2cca0';
+      ctx.font = '34px "Hiragino Mincho ProN", "Songti SC", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(truncateText(ctx, sText, cardW - 24), x + cardW / 2, suitY + suitRowH / 2 + 1);
-    });
+      ctx.fillText('ヰ', jokerColX + cardW / 2, qrBoxY + 80);
 
-    // 绘制 13 行（使用自定义点数文本）
-    const gridStartY = suitY + suitRowH + gap;
-    for (let rIdx = 0; rIdx < RANKS.length; rIdx++) {
-      const y = gridStartY + rIdx * (cardH + gap);
-      const rText = getRankHeaderText(RANKS[rIdx]);
-      ctx.fillStyle = 'rgba(226, 204, 160, 0.72)';
-      ctx.font = rText.length > 2 ? '600 18px "PingFang SC", Georgia, serif' : '600 26px Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(truncateText(ctx, rText, rowLabelW + 10), padX + rowLabelW / 2, y + cardH / 2);
+      ctx.fillStyle = '#f4e4c1';
+      ctx.font = `600 22px ${FONT_UI}`;
+      ctx.fillText('IsekaiRank', jokerColX + cardW / 2, qrBoxY + 144);
 
-      for (let cIdx = 0; cIdx < SUITS.length; cIdx++) {
-        const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${SUITS[cIdx].key}_${RANKS[rIdx]}`]];
-        await drawSlot(slot, colX(cIdx), y);
-      }
+      ctx.fillStyle = 'rgba(235, 229, 218, 0.58)';
+      ctx.font = `400 14px ${FONT_UI}`;
+      ctx.fillText('54 张扑克牌排布', jokerColX + cardW / 2, qrBoxY + 174);
+
+      // 二维码主体
+      const qrSize = 152;
+      const qrX = jokerColX + (cardW - qrSize) / 2;
+      const qrY = qrBoxY + 230;
+      drawSiteQrCode(ctx, qrX, qrY, qrSize);
+
+      ctx.fillStyle = 'rgba(244, 228, 193, 0.9)';
+      ctx.font = `500 16px ${FONT_UI}`;
+      ctx.fillText('扫码制作同款', jokerColX + cardW / 2, qrY + qrSize + 44);
+
+      ctx.fillStyle = 'rgba(226, 204, 160, 0.68)';
+      ctx.font = '400 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText('yumigoo.github.io', jokerColX + cardW / 2, qrY + qrSize + 82);
+      ctx.fillText('/IsekaiRank/', jokerColX + cardW / 2, qrY + qrSize + 102);
     }
 
     try {
       const dataUrl = canvas.toDataURL('image/png');
       $('exportPreview').src = dataUrl;
       $('downloadPngLink').href = dataUrl;
+      $('downloadPngLink').download = orientation === 'landscape'
+        ? 'isekaijoucho-cards-horizontal.png'
+        : 'isekaijoucho-cards-vertical.png';
       $('exportModal').classList.add('open');
-      showToast('全图渲染完成');
+      showToast(orientation === 'landscape' ? '横版全图已生成' : '竖版全图已生成');
     } catch {
       showToast('检测到外部跨域图片，建议先进入纯净全屏截图');
       document.body.classList.add('screenshot-mode');
