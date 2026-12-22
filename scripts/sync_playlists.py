@@ -85,31 +85,55 @@ UNAVAILABLE_TITLES = {
 
 
 def clean_display_title(raw_title: str) -> str:
-    """Gently clean common YouTube MV/cover decorations for display."""
+    """Extract a clean song title from typical YouTube MV / Cover / Live titles."""
     t = raw_title.strip()
-    # Remove leading/trailing 【...】 tags (e.g. 【歌ってみた】【オリジナルMV】)
-    t = re.sub(r"^(?:【[^】]*】\s*)+", "", t)
-    t = re.sub(r"(?:\s*【[^】]*】)+$", "", t)
-    # Remove common trailing artist/cover credits
-    t = re.sub(
-        r"\s*(?:/|／|\||｜|-|－)\s*(?:ヰ世界情緒|Isekaijoucho|V\.W\.P|星界).*$",
-        "",
-        t,
-        flags=re.IGNORECASE,
+
+    # 1. Prefer Japanese corner brackets 「...」 (e.g. ヰ世界情緒 #76「深海のフレイム」【オリジナルMV】)
+    m = re.search(r"「([^」]+)」", t)
+    if m:
+        candidate = m.group(1).strip()
+        # Strip trailing "feat. ..." inside brackets if present
+        candidate = re.sub(r"\s*feat\.?\s+.*$", "", candidate, flags=re.IGNORECASE).strip()
+        if candidate:
+            return candidate
+
+    # 2. Double corner brackets 『...』 (e.g. 『風の名前』/ MIMI feat.ヰ世界情緒)
+    m = re.search(r"『([^』]+)』", t)
+    if m:
+        candidate = m.group(1).strip()
+        if candidate:
+            return candidate
+
+    # 3. Curly or straight double/single quotes (e.g. Isekai Joucho #05 "Hydrangea" [Original MV])
+    for pat in (r"“([^”]+)”", r'"([^"]+)"', r"'([^']{2,})'"):
+        m = re.search(pat, t)
+        if m:
+            candidate = m.group(1).strip()
+            candidate = re.sub(r"\s*[\(\[（]?feat\.?\s+[^\)\]）]*[\)\]）]?", "", candidate, flags=re.IGNORECASE).strip()
+            if candidate:
+                return candidate
+
+    # 4. Fallback: strip 【...】 tags, [feat. ...], [Original MV], (cover), etc.
+    t = re.sub(r"【[^】]*】", " ", t)
+    t = re.sub(r"\[[^\]]*(?:feat\.|MV|Official|Cover|Original)[^\]]*\]", " ", t, flags=re.IGNORECASE)
+    t = re.sub(r"\([^\)]*(?:feat\.|ft\.|MV|Official|Cover|Original)[^\)]*\)", " ", t, flags=re.IGNORECASE)
+    t = re.sub(r"\s*(?:Official\s*(?:Music\s*)?Video|Official\s*MV|Music\s*Video|Lyric\s*Video)\s*$", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"\s*(?:covered\s+by|cover\.?|by)\s+.*$", "", t, flags=re.IGNORECASE)
+
+    # Split on common title/artist separators and drop artist-only parts
+    artist_hint = re.compile(
+        r"(?:ヰ世界情緒|Isekai\s*joucho|V\.W\.P|星界|花譜|理芽|春猿火|幸祜|MIMI|MAISONdes|Aiobahn|LOLUET|feat\.|ft\.|from\s+神椿)",
+        re.IGNORECASE,
     )
-    t = re.sub(
-        r"\s*(?:covered\s+by|cover\s+by)\s+.*$",
-        "",
-        t,
-        flags=re.IGNORECASE,
-    )
-    t = re.sub(
-        r"\s*[\(\[（](?:Official\s*(?:Music\s*)?Video|MV|Music\s*Video|Lyric\s*Video)[\)\]）]\s*$",
-        "",
-        t,
-        flags=re.IGNORECASE,
-    )
-    t = t.strip(" 「」『』\"'")
+    parts = re.split(r"\s*(?:/|／|\||｜| - | – | — )\s*", t)
+    parts = [p.strip(" 「」『』\"'　") for p in parts if p.strip(" 「」『』\"'　")]
+    if len(parts) >= 2:
+        non_artist = [p for p in parts if not artist_hint.search(p)]
+        if non_artist:
+            return non_artist[0]
+        return parts[0]
+
+    t = t.strip(" 「」『』\"'　")
     return t if t else raw_title.strip()
 
 
