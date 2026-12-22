@@ -2880,5 +2880,148 @@
     "artist": "ヰ世界情緒",
     "cover": "./covers/col_39f51898.webp",
     "source": "local"
+  },
+  {
+    "id": "col_04813197",
+    "title": "Doppelgänger",
+    "zh": "",
+    "category": "collab",
+    "isLive": false,
+    "liveName": "",
+    "artist": "HarumakiGohan Official",
+    "cover": "./covers/col_04813197.webp",
+    "source": "local"
+  },
+  {
+    "id": "col_f6c69e02",
+    "title": "お話の続きは、また明日。Episode Haru Arrange",
+    "zh": "",
+    "category": "collab",
+    "isLive": false,
+    "liveName": "",
+    "artist": "hako 生活",
+    "cover": "./covers/col_f6c69e02.webp",
+    "source": "local"
+  },
+  {
+    "id": "col_da199aad",
+    "title": "Reverse: 1999",
+    "zh": "",
+    "category": "collab",
+    "isLive": false,
+    "liveName": "",
+    "artist": "リバース: 1999【公式】",
+    "cover": "./covers/col_da199aad.webp",
+    "source": "local"
+  },
+  {
+    "id": "cov_21334164",
+    "title": "JANE DOE",
+    "zh": "",
+    "category": "cover",
+    "isLive": false,
+    "liveName": "",
+    "artist": "梓川 / Azsagawa",
+    "cover": "./covers/cov_21334164.webp",
+    "source": "local"
+  },
+  {
+    "id": "cov_a5dcb34a",
+    "title": "magnet / minato(流星P)",
+    "zh": "",
+    "category": "cover",
+    "isLive": false,
+    "liveName": "",
+    "artist": "春猿火 -Harusaruhi-",
+    "cover": "./covers/cov_a5dcb34a.webp",
+    "source": "local"
+  },
+  {
+    "id": "cov_37c1edbe",
+    "title": "Hole-Dwelling",
+    "zh": "",
+    "category": "cover",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒 -Isekaijoucho-",
+    "cover": "./covers/cov_37c1edbe.webp",
+    "source": "local"
+  },
+  {
+    "id": "cov_a89f8e12",
+    "title": "Moonflower Confession",
+    "zh": "",
+    "category": "cover",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒 -Isekaijoucho-",
+    "cover": "./covers/cov_a89f8e12.webp",
+    "source": "local"
+  },
+  {
+    "id": "orig_418649d3",
+    "title": "PANDORA CALL",
+    "zh": "",
+    "category": "original",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒 -Isekaijoucho-",
+    "cover": "./covers/orig_418649d3.webp",
+    "source": "local"
+  },
+  {
+    "id": "orig_96420772",
+    "title": "Tomedo Naki Hakujou (Endless Whiteness)",
+    "zh": "",
+    "category": "original",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒 -Isekaijoucho-",
+    "cover": "./covers/orig_96420772.webp",
+    "source": "local"
+  },
+  {
+    "id": "orig_800bd69d",
+    "title": "Hydrangea",
+    "zh": "",
+    "category": "original",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒 -Isekaijoucho-",
+    "cover": "./covers/orig_800bd69d.webp",
+    "source": "local"
+  },
+  {
+    "id": "orig_live_ad49c8a6",
+    "title": "Anima Ⅱ -神椿市参番街-",
+    "zh": "",
+    "category": "original",
+    "isLive": true,
+    "liveName": "",
+    "artist": "ヰ世界情緒 -Isekaijoucho-",
+    "cover": "./covers/orig_live_ad49c8a6.webp",
+    "source": "local"
+  },
+  {
+    "id": "orig_live_3854c73d",
+    "title": "シリウスの心臓",
+    "zh": "",
+    "category": "original",
+    "isLive": true,
+    "liveName": "",
+    "artist": "ヰ世界情緒 -Isekaijoucho-",
+    "cover": "./covers/orig_live_3854c73d.webp",
+    "source": "local"
+  },
+  {
+    "id": "vwp_f4593abd",
+    "title": "深淵",
+    "zh": "",
+    "category": "vwp",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒 -Isekaijoucho-",
+    "cover": "./covers/vwp_f4593abd.webp",
+    "source": "local"
   }
 ]
