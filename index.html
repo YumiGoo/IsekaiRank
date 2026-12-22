@@ -1397,8 +1397,32 @@
     z-index: 150;
   }
 
-  body.screenshot-mode #exitScreenshotBtn {
+  body.screenshot-mode #exitScreenshotBtn,
+  body.export-fullscreen-mode #exitScreenshotBtn {
     display: inline-flex;
+  }
+
+  #exportFullscreenOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    background: #070a12;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  body.export-fullscreen-mode #exportFullscreenOverlay {
+    display: flex;
+  }
+
+  #exportFullscreenImg {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.72);
   }
 
   @media (max-width: 720px) {
@@ -1412,6 +1436,124 @@
     .board-scroll { padding: 12px 8px 32px; }
     .board-grid { grid-template-columns: 26px repeat(4, minmax(0, 1fr)); gap: 5px; }
     .drag-grip { width: 34px; }
+  }
+
+  /* ===== 美术质感增强层（纯叠加，可整体删除回退） ===== */
+  /* 胶片颗粒 + 暗角：整体压一层纸张/油画布质感 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 38%, transparent 55%, rgba(0, 0, 0, 0.42) 100%),
+      radial-gradient(ellipse at 50% -10%, rgba(226, 204, 160, 0.07), transparent 55%);
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* 顶栏：鎏金底线 */
+  .topbar {
+    border-image: none;
+    box-shadow: 0 1px 0 rgba(226, 204, 160, 0.06), 0 10px 28px rgba(0, 0, 0, 0.45);
+    background-image: linear-gradient(90deg, transparent, rgba(226, 204, 160, 0.5) 50%, transparent);
+    background-size: 100% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-color: rgba(8, 10, 18, 0.86);
+  }
+
+  /* 标题：烫金渐变字 */
+  .brand-title,
+  .modal-title {
+    background: linear-gradient(180deg, #fff3d6 0%, #e2cca0 48%, #a98e5c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 1px 6px rgba(226, 204, 160, 0.22));
+  }
+
+  /* 按钮：金属质感 + 按压回弹 */
+  .btn {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 55%);
+    box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.08), 0 2px 6px rgba(0, 0, 0, 0.3);
+    transition: transform 0.12s ease, border-color 0.18s, background-color 0.18s, box-shadow 0.18s;
+  }
+  .btn:hover { box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.16), 0 4px 14px rgba(226, 204, 160, 0.12); }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn-gold {
+    background-image: linear-gradient(180deg, rgba(255, 244, 214, 0.22), rgba(226, 204, 160, 0.04) 60%);
+    box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.3), 0 0 14px rgba(226, 204, 160, 0.12);
+  }
+
+  /* 花色表头：压印金线 */
+  .suit-header {
+    text-shadow: 0 0 12px currentColor, 0 1px 0 rgba(0, 0, 0, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  }
+
+  /* 卡牌：纸面光泽 + 悬停浮起 */
+  .card-filled {
+    transition: transform 0.22s cubic-bezier(.2, .8, .2, 1), box-shadow 0.22s ease, border-color 0.22s;
+  }
+  .card-filled::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, transparent 32%, transparent 70%, rgba(0, 0, 0, 0.18) 100%),
+      radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.35), transparent 60%);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(0, 0, 0, 0.28);
+  }
+  @media (hover: hover) {
+    .card-filled:hover {
+      transform: translateY(-3px);
+      border-color: rgba(244, 228, 193, 0.62);
+      box-shadow:
+        0 16px 34px rgba(0, 0, 0, 0.6),
+        0 0 22px rgba(226, 204, 160, 0.16),
+        inset 0 1px 0 rgba(255, 245, 224, 0.32),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+    }
+  }
+
+  /* 空卡槽：更深的压印感 */
+  .card-slot.empty { transition: border-color 0.2s, box-shadow 0.2s, transform 0.18s; }
+  .card-slot.empty:hover {
+    border-color: rgba(226, 204, 160, 0.38);
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.7), inset 0 0 0 4px rgba(10, 12, 20, 0.45), 0 0 16px rgba(226, 204, 160, 0.08);
+  }
+
+  /* 弹窗：磨砂玻璃 + 金边内发光 */
+  .modal-backdrop { backdrop-filter: blur(6px) saturate(1.1); -webkit-backdrop-filter: blur(6px) saturate(1.1); }
+  .modal-box {
+    box-shadow:
+      0 24px 70px rgba(0, 0, 0, 0.7),
+      0 0 0 1px rgba(226, 204, 160, 0.12),
+      inset 0 1px 0 rgba(255, 245, 224, 0.12),
+      inset 0 0 40px rgba(226, 204, 160, 0.03);
+  }
+
+  /* 素材池条目 */
+  .pool-item { transition: transform 0.16s ease, border-color 0.18s, background 0.18s, box-shadow 0.18s; }
+  .pool-item:hover { transform: translateX(2px); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-filled, .btn, .pool-item { transition: none !important; }
   }
 </style>
 </head>
@@ -1644,8 +1786,8 @@
       <span class="modal-title">高清全图</span>
       <div style="display:flex;align-items:center;gap:8px;">
         <div class="glow-tabs" id="exportOrientTabs">
-          <button class="glow-tab active" data-orient="portrait">竖版全图</button>
-          <button class="glow-tab" data-orient="landscape">横版全图</button>
+          <button class="glow-tab" data-orient="portrait">竖版全图</button>
+          <button class="glow-tab active" data-orient="landscape">横版全图</button>
         </div>
         <button class="btn btn-icon" id="closeExportModal">
           <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1658,6 +1800,10 @@
       <a class="btn btn-gold" id="downloadPngLink" download="isekaijoucho-cards-vertical.png" style="text-decoration:none;">下载 PNG 原图</a>
     </div>
   </div>
+</div>
+
+<div id="exportFullscreenOverlay">
+  <img id="exportFullscreenImg" class="allow-save" src="" alt="全屏预览" />
 </div>
 
 <div id="toast"></div>
@@ -2833,7 +2979,7 @@
     '10000010000111100000101111010',
     '11111110100010010011101111010'
   ];
-  let exportOrientation = 'portrait';
+  let exportOrientation = 'landscape';
 
   $('exportBtn').addEventListener('click', () => exportFullPng(exportOrientation));
   $('closeExportModal').addEventListener('click', () => $('exportModal').classList.remove('open'));
@@ -2848,10 +2994,16 @@
   });
   $('enterFullscreenBtn').addEventListener('click', () => {
     $('exportModal').classList.remove('open');
-    document.body.classList.add('screenshot-mode');
+    if (exportOrientation === 'landscape' && $('exportPreview').src) {
+      $('exportFullscreenImg').src = $('exportPreview').src;
+      document.body.classList.add('export-fullscreen-mode');
+    } else {
+      document.body.classList.add('screenshot-mode');
+    }
   });
   $('exitScreenshotBtn').addEventListener('click', () => {
     document.body.classList.remove('screenshot-mode');
+    document.body.classList.remove('export-fullscreen-mode');
   });
 
   function loadImgForCanvas(src) {
@@ -2911,7 +3063,7 @@
     ctx.restore();
   }
 
-  async function exportFullPng(orientation = 'portrait') {
+  async function exportFullPng(orientation = 'landscape') {
     exportOrientation = orientation;
     $('exportOrientTabs').querySelectorAll('.glow-tab').forEach(t => {
       t.classList.toggle('active', t.dataset.orient === orientation);
@@ -3196,7 +3348,7 @@
       ctx.fillText('ヰ世界情緒 · IsekaiRank', W / 2, 54);
 
       const gridLeftX = padX + suitColW + gap;
-      const rankColX = (rIdx) => gridLeftX + rIdx * (cardW + gap);
+      const rankColX = (rIdx) => gridLeftX + (RANKS.length - 1 - rIdx) * (cardW + gap);
       const suitRowY = (sIdx) => topTitleH + rankRowH + gap + sIdx * (cardH + gap);
       const jokerColX = gridLeftX + 13 * cardW + 12 * gap + jokerGap;
 
