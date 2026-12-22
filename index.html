@@ -46,6 +46,11 @@
     -webkit-user-select: none;
   }
 
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
 
   :root {
     color-scheme: dark;
@@ -122,7 +127,8 @@
   .topbar {
     position: relative;
     z-index: 30;
-    height: var(--header-h);
+    min-height: var(--header-h);
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -292,7 +298,8 @@
     z-index: 10;
     display: flex;
     width: 100%;
-    height: calc(100% - var(--header-h));
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: hidden;
   }
 
@@ -1811,8 +1818,60 @@
   }
 
   @media (max-width: 980px) {
+    .topbar {
+      flex-wrap: wrap;
+      height: auto;
+      padding: 8px 12px 7px;
+      gap: 7px 10px;
+    }
+    .brand { order: 1; }
+    .top-actions { order: 2; }
+    .topbar-center {
+      order: 3;
+      flex: 0 0 100%;
+      width: 100%;
+      justify-content: space-between;
+      padding-top: 7px;
+      border-top: 1px solid var(--line-subtle);
+    }
     .rows-control .hide-md { display: none; }
-    .topbar-center { justify-content: flex-start; }
+  }
+
+  @media (max-width: 720px) {
+    .topbar {
+      padding: 7px 10px 6px;
+      gap: 6px;
+    }
+    .topbar-center {
+      gap: 6px;
+      padding-top: 6px;
+    }
+    .scheme-switcher {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .scheme-switcher .glow-tabs {
+      max-width: 100%;
+    }
+    .scheme-tab {
+      padding: 4px 7px;
+      font-size: 11.5px;
+      gap: 4px;
+    }
+    .scheme-badge {
+      font-size: 9.5px;
+      padding: 1px 3.5px;
+    }
+    #renameSchemeBtn {
+      width: 26px !important;
+      height: 26px !important;
+      flex-shrink: 0;
+    }
+    .rows-select {
+      height: 26px;
+      font-size: 11.5px;
+      padding: 0 20px 0 7px;
+    }
   }
 </style>
 </head>
@@ -2123,6 +2182,8 @@
   const LS_CUSTOM = 'isekai_cards_v2_custom';
   const LS_DEFAULT_COVER = 'isekai_cards_v2_default_cover';
   const LS_DOCK = 'isekai_cards_v2_dock';
+  const LS_DOCK_MOBILE = 'isekai_cards_v2_dock_mobile';
+  const LS_DOCK_DESKTOP = 'isekai_cards_v2_dock_desktop';
   const LS_LABELS = 'isekai_cards_v2_labels';
   const LS_SCHEMES = 'isekai_cards_v2_schemes';
   const LS_ACTIVE_SCHEME = 'isekai_cards_v2_active_scheme';
@@ -2323,11 +2384,21 @@
     board = schemes[activeSchemeIdx].board;
     labelsConfig = schemes[activeSchemeIdx].labelsConfig;
 
-    const savedDock = localStorage.getItem(LS_DOCK);
-    if (savedDock && ['bottom', 'left', 'right'].includes(savedDock)) {
-      setDock(savedDock, false);
-    } else if (window.innerWidth <= 720) {
-      setDock('bottom', false);
+    applyDefaultOrSavedDock();
+  }
+
+  function isMobileViewport() {
+    return window.innerWidth <= 768;
+  }
+
+  function applyDefaultOrSavedDock() {
+    const mobile = isMobileViewport();
+    const key = mobile ? LS_DOCK_MOBILE : LS_DOCK_DESKTOP;
+    const saved = localStorage.getItem(key);
+    if (saved && ['bottom', 'left', 'right'].includes(saved)) {
+      setDock(saved, false);
+    } else {
+      setDock(mobile ? 'bottom' : 'right', false);
     }
   }
 
@@ -3213,8 +3284,18 @@
     document.querySelectorAll('.dock-btn[data-dock]').forEach(b => {
       b.classList.toggle('active', b.dataset.dock === pos);
     });
-    if (save) localStorage.setItem(LS_DOCK, pos);
+    if (save) {
+      localStorage.setItem(isMobileViewport() ? LS_DOCK_MOBILE : LS_DOCK_DESKTOP, pos);
+    }
   }
+  let lastMobileState = isMobileViewport();
+  window.addEventListener('resize', () => {
+    const nowMobile = isMobileViewport();
+    if (nowMobile !== lastMobileState) {
+      lastMobileState = nowMobile;
+      applyDefaultOrSavedDock();
+    }
+  });
 
   document.querySelectorAll('.dock-btn[data-dock]').forEach(btn => {
     btn.addEventListener('click', () => setDock(btn.dataset.dock));
