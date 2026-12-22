@@ -3917,7 +3917,6 @@
         ctx.fillStyle = weavePattern;
         ctx.fillRect(x, y, cardW, cardH);
       }
-
       // 拉丝烫金内框 + 四角定位线
       const innerInset = Math.max(3, Math.round(5 * k));
       drawRoundRect(ctx, x + innerInset, y + innerInset, cardW - innerInset * 2, cardH - innerInset * 2, Math.max(4, radius - innerInset));
@@ -3925,7 +3924,6 @@
       ctx.lineWidth = Math.max(1, 1.1 * k);
       ctx.stroke();
       drawCorners(x + innerInset, y + innerInset, cardW - innerInset * 2, cardH - innerInset * 2, 12 * k, Math.max(1.2, 1.8 * k), 'rgba(244, 228, 193, 0.9)');
-
       // 顶部点数与花色（带辉光，与网页 .card-rank-tag 一致）
       const liveReserve = sv.isLive ? Math.round(78 * k) : 0;
       const maxCornerW = cardW - pad * 2 - liveReserve;
