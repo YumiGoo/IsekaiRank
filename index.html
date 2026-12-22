@@ -128,9 +128,7 @@
     justify-content: space-between;
     gap: 10px;
     padding: 0 14px;
-    background: rgba(8, 10, 18, 0.86);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(8, 10, 18, 0.94);
     border-bottom: 1px solid var(--line-subtle);
   }
 
@@ -322,6 +320,26 @@
     gap: 12px;
   }
 
+  .site-credit {
+    margin-top: 18px;
+    padding: 16px 12px 6px;
+    border-top: 1px solid rgba(226, 204, 160, 0.14);
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.7;
+    letter-spacing: 0.03em;
+    color: var(--text-dim);
+  }
+
+  .site-credit strong {
+    color: var(--text-sub);
+    font-weight: 500;
+  }
+
+  body.screenshot-mode .site-credit {
+    display: none;
+  }
+
   /* 13行 x 4列 + 顶行同尺寸大小王网格 */
   .board-grid {
     display: grid;
@@ -413,6 +431,7 @@
     aspect-ratio: 2 / 3;
     border-radius: 11px;
     container-type: inline-size;
+    contain: layout style;
     transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
 
@@ -520,15 +539,20 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(235, 242, 255, 0.28);
   }
 
-  /* 自适应封面环境色晕染层 */
+  /* 自适应封面环境色晕染层（低开销无 blur 方案：小尺寸双线性插值放大） */
   .card-ambient {
     position: absolute;
-    inset: -14%;
+    left: 38%;
+    top: 38%;
+    width: 24%;
+    height: 24%;
     background-size: cover;
     background-position: center;
-    filter: blur(22px) saturate(1.55) brightness(0.62);
-    opacity: 0.72;
-    transform: scale(1.1);
+    opacity: 0.65;
+    transform: translateZ(0) scale(5.4);
+    transform-origin: center;
+    filter: saturate(1.5) brightness(0.75);
+    contain: strict;
     z-index: 0;
     pointer-events: none;
   }
@@ -561,12 +585,12 @@
     z-index: 5;
     pointer-events: none;
     background: linear-gradient(115deg, transparent 28%, rgba(255, 245, 224, 0.14) 48%, transparent 66%);
-    transform: translateX(-130%);
-    transition: transform 0.65s ease;
+    transform: translate3d(-130%, 0, 0);
+    transition: transform 0.55s cubic-bezier(.2, .8, .2, 1);
   }
 
   .card-filled:hover .card-sheen {
-    transform: translateX(130%);
+    transform: translate3d(130%, 0, 0);
   }
 
   /* 三段式布局 - 顶部栏：点数花色 + 悬浮三按钮 */
@@ -777,9 +801,7 @@
   .pool-panel {
     position: relative;
     z-index: 20;
-    background: var(--panel-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(11, 14, 24, 0.94);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
@@ -1223,6 +1245,9 @@
   /* 拖拽悬浮幽灵卡片 */
   #dragGhost {
     position: fixed;
+    left: 0;
+    top: 0;
+    will-change: transform;
     top: 0;
     left: 0;
     z-index: 9999;
@@ -1408,19 +1433,23 @@
     inset: 0;
     z-index: 140;
     background: #070a12;
-    align-items: center;
-    justify-content: center;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 18px;
   }
 
   body.export-fullscreen-mode #exportFullscreenOverlay {
     display: flex;
+    align-items: flex-start;
+    justify-content: center;
   }
 
   #exportFullscreenImg {
+    display: block;
+    width: 100%;
     max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
+    height: auto;
+    margin: auto;
     border-radius: 10px;
     box-shadow: 0 18px 60px rgba(0, 0, 0, 0.72);
   }
@@ -1453,13 +1482,7 @@
 
   body::after {
     content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-    opacity: 0.07;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    display: none;
   }
 
   /* 顶栏：鎏金底线 */
@@ -1505,7 +1528,7 @@
 
   /* 卡牌：纸面光泽 + 悬停浮起 */
   .card-filled {
-    transition: transform 0.22s cubic-bezier(.2, .8, .2, 1), box-shadow 0.22s ease, border-color 0.22s;
+    transition: transform 0.2s cubic-bezier(.2, .8, .2, 1), border-color 0.2s ease;
   }
   .card-filled::after {
     content: "";
@@ -1521,13 +1544,8 @@
   }
   @media (hover: hover) {
     .card-filled:hover {
-      transform: translateY(-3px);
-      border-color: rgba(244, 228, 193, 0.62);
-      box-shadow:
-        0 16px 34px rgba(0, 0, 0, 0.6),
-        0 0 22px rgba(226, 204, 160, 0.16),
-        inset 0 1px 0 rgba(255, 245, 224, 0.32),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+      transform: translate3d(0, -3px, 0);
+      border-color: rgba(244, 228, 193, 0.68);
     }
   }
 
@@ -1555,6 +1573,247 @@
   @media (prefers-reduced-motion: reduce) {
     .card-filled, .btn, .pool-item { transition: none !important; }
   }
+
+  /* ===== 美术质感 v2：明显版 ===== */
+  body::after { mix-blend-mode: normal; opacity: 0.085; }
+
+  /* 展板背景：星云色晕 + 细网格 */
+  .board-scroll {
+    background:
+      radial-gradient(ellipse 60% 40% at 18% 12%, rgba(120, 140, 255, 0.14), transparent 70%),
+      radial-gradient(ellipse 55% 40% at 85% 30%, rgba(255, 140, 120, 0.10), transparent 70%),
+      radial-gradient(ellipse 60% 45% at 50% 100%, rgba(115, 230, 194, 0.08), transparent 70%);
+  }
+
+  /* 卡牌：封面主色晕染更浓，暗幕中段透出色彩 */
+  .card-ambient { opacity: 0.78; filter: saturate(1.7) brightness(0.8); transform: translateZ(0) scale(5.4); }
+  .card-texture {
+    background:
+      linear-gradient(180deg, rgba(10, 12, 22, 0.55) 0%, rgba(10, 12, 22, 0.08) 45%, rgba(6, 8, 16, 0.82) 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 0h12v1H0zM0 0v12h1V0z' fill='%23ffffff' fill-opacity='0.05'/%3E%3Cpath d='M6 0v12h1V0zM0 6h12v1H0z' fill='%23e2cca0' fill-opacity='0.035'/%3E%3C/svg%3E");
+  }
+  .card-filled {
+    border: 1.5px solid rgba(226, 204, 160, 0.6);
+    box-shadow:
+      0 10px 26px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 245, 224, 0.4),
+      inset 0 0 22px rgba(226, 204, 160, 0.08);
+  }
+
+  /* 内框：烫金四角定位 + 细线 */
+  .card-inner-frame {
+    inset: 4px;
+    border: 1px solid rgba(226, 204, 160, 0.34);
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25);
+    background:
+      linear-gradient(var(--gold-bright), var(--gold-bright)) 0 0 / 12px 2px no-repeat,
+      linear-gradient(var(--gold-bright), var(--gold-bright)) 0 0 / 2px 12px no-repeat,
+      linear-gradient(var(--gold-bright), var(--gold-bright)) 100% 0 / 12px 2px no-repeat,
+      linear-gradient(var(--gold-bright), var(--gold-bright)) 100% 0 / 2px 12px no-repeat,
+      linear-gradient(var(--gold-bright), var(--gold-bright)) 0 100% / 12px 2px no-repeat,
+      linear-gradient(var(--gold-bright), var(--gold-bright)) 0 100% / 2px 12px no-repeat,
+      linear-gradient(var(--gold-bright), var(--gold-bright)) 100% 100% / 12px 2px no-repeat,
+      linear-gradient(var(--gold-bright), var(--gold-bright)) 100% 100% / 2px 12px no-repeat;
+  }
+
+  /* 画芯：留白装裱 + 金色细框 + 内陷阴影 */
+  .card-art-frame {
+    border-radius: 3px;
+    border: 1px solid rgba(244, 228, 193, 0.55);
+    box-shadow:
+      0 0 0 3px rgba(6, 8, 14, 0.92),
+      0 0 0 4px rgba(226, 204, 160, 0.38),
+      0 8px 18px rgba(0, 0, 0, 0.6),
+      inset 0 0 14px rgba(0, 0, 0, 0.55);
+    margin: 1.5cqw 0;
+    width: calc(100% - 3cqw);
+    align-self: center;
+  }
+  .card-art-frame img { transition: transform 0.35s ease; }
+  .card-filled:hover .card-art-frame img { transform: scale(1.05); }
+
+  /* 标题：日文烫金，中文淡金 */
+  .card-title-jp {
+    color: #f4e4c1;
+    background: none;
+    -webkit-text-fill-color: #f4e4c1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    filter: none;
+    letter-spacing: 0.03em;
+  }
+  .card-title-zh { color: rgba(226, 204, 160, 0.7); letter-spacing: 0.08em; }
+  .card-footer::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 18%; right: 18%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(226, 204, 160, 0.6), transparent);
+  }
+  .card-rank-tag { text-shadow: 0 0 10px currentColor, 0 1px 3px rgba(0, 0, 0, 0.8); }
+
+  /* 扫光更亮 */
+  .card-sheen { background: linear-gradient(115deg, transparent 25%, rgba(255, 245, 224, 0.3) 48%, transparent 68%); }
+
+  /* 花色表头：带色渐变底 */
+  .suit-header { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 70%), radial-gradient(ellipse at 50% 120%, currentColor, transparent 75%); background-blend-mode: normal, soft-light; border-color: rgba(226, 204, 160, 0.36); }
+
+  /* 空卡槽：金色暗纹更清晰 */
+  .card-slot.empty { border-color: rgba(226, 204, 160, 0.28); }
+  .empty-emblem { border-color: rgba(226, 204, 160, 0.3); color: rgba(226, 204, 160, 0.55); text-shadow: 0 0 10px rgba(226, 204, 160, 0.3); }
+
+  /* 大小王：无缝流动金属边 */
+  @keyframes foilShift {
+    from { background-position: 0% 0; }
+    to { background-position: 200% 0; }
+  }
+  .card-slot[data-slot="joker_color"] .card-filled::before,
+  .card-slot[data-slot="joker_bw"] .card-filled::before {
+    content: ""; position: absolute; inset: 0; z-index: 7; pointer-events: none; border-radius: inherit;
+    padding: 1.5px;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: foilShift 4.5s linear infinite;
+  }
+  .card-slot[data-slot="joker_color"] .card-filled::before {
+    background: linear-gradient(90deg, #8a6d3b 0%, #fff3d6 25%, #b8955a 50%, #fff3d6 75%, #8a6d3b 100%) 0 0 / 200% 100%;
+  }
+  .card-slot[data-slot="joker_bw"] .card-filled::before {
+    background: linear-gradient(90deg, #6e7b91 0%, #f2f6ff 25%, #9aa8c2 50%, #f2f6ff 75%, #6e7b91 100%) 0 0 / 200% 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-slot[data-slot="joker_color"] .card-filled::before,
+    .card-slot[data-slot="joker_bw"] .card-filled::before { animation: none; }
+  }
+
+  /* ===== 美术质感 v3：统一鎏金铭牌（花色栏 / 点数栏 / JOKER 栏） ===== */
+  .suit-header,
+  .row-label {
+    position: relative;
+    border: 1px solid rgba(226, 204, 160, 0.4);
+    background:
+      radial-gradient(ellipse at 50% 130%, color-mix(in srgb, currentColor 16%, transparent), transparent 70%),
+      linear-gradient(180deg, rgba(30, 35, 58, 0.9), rgba(10, 12, 22, 0.94));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 245, 224, 0.22),
+      inset 0 0 0 2px rgba(6, 8, 14, 0.7),
+      inset 0 0 0 3px rgba(226, 204, 160, 0.12),
+      0 4px 12px rgba(0, 0, 0, 0.4);
+    text-shadow: 0 0 10px color-mix(in srgb, currentColor 55%, transparent), 0 1px 2px rgba(0, 0, 0, 0.7);
+    background-blend-mode: normal;
+  }
+  .suit-header:hover,
+  .row-label:hover {
+    border-color: rgba(244, 228, 193, 0.7);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 245, 224, 0.3),
+      inset 0 0 0 2px rgba(6, 8, 14, 0.7),
+      inset 0 0 0 3px rgba(226, 204, 160, 0.2),
+      0 0 16px rgba(226, 204, 160, 0.18);
+  }
+  .row-label { color: var(--gold-bright); }
+  .suit-header { height: 40px; }
+  /* 两侧菱形小饰 */
+  .suit-header::before, .suit-header::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 5px; height: 5px;
+    background: rgba(226, 204, 160, 0.7);
+    transform: translateY(-50%) rotate(45deg);
+    box-shadow: 0 0 6px rgba(226, 204, 160, 0.5);
+  }
+  .suit-header::before { left: 10px; }
+  .suit-header::after { right: 10px; }
+
+  /* 顶栏中间区：方案切换 + 保留行数设置 */
+  .topbar-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .topbar-center::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scheme-switcher {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .scheme-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .scheme-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(226, 204, 160, 0.12);
+    color: var(--text-dim);
+    line-height: 1.2;
+  }
+
+  .glow-tab.active .scheme-badge {
+    background: rgba(226, 204, 160, 0.22);
+    color: var(--gold-bright);
+  }
+
+  .rows-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-sub);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .rows-select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 28px;
+    padding: 0 22px 0 8px;
+    border-radius: 4px;
+    border: 1px solid var(--line-gold);
+    background:
+      rgba(16, 20, 36, 0.9)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23e2cca0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")
+      no-repeat right 6px center;
+    color: var(--gold-bright);
+    font-size: 12px;
+    font-family: var(--font-ui);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .rows-select:hover,
+  .rows-select:focus {
+    border-color: var(--gold-bright);
+    background-color: rgba(24, 30, 52, 0.95);
+  }
+
+  .rows-select option {
+    background: #0c0f1a;
+    color: #f3efe6;
+  }
+
+  @media (max-width: 980px) {
+    .rows-control .hide-md { display: none; }
+    .topbar-center { justify-content: flex-start; }
+  }
 </style>
 </head>
 <body>
@@ -1564,7 +1823,26 @@
   <div class="brand">
     <span class="brand-title">ヰ世界情緒</span>
     <span class="brand-divider"></span>
-    <span class="progress-mono"><b id="filledCount">00</b> / 54</span>
+    <span class="progress-mono"><b id="filledCount">00</b> / <span id="totalSlotsCount">18</span></span>
+  </div>
+
+  <div class="topbar-center" id="boardToolbar">
+    <div class="scheme-switcher">
+      <div class="glow-tabs" id="schemeTabs">
+        <button class="glow-tab scheme-tab active" data-scheme="0"><span class="scheme-name">方案 1</span><span class="scheme-badge">0</span></button>
+        <button class="glow-tab scheme-tab" data-scheme="1"><span class="scheme-name">方案 2</span><span class="scheme-badge">0</span></button>
+        <button class="glow-tab scheme-tab" data-scheme="2"><span class="scheme-name">方案 3</span><span class="scheme-badge">0</span></button>
+        <button class="glow-tab scheme-tab" data-scheme="3"><span class="scheme-name">方案 4</span><span class="scheme-badge">0</span></button>
+      </div>
+      <button class="btn btn-icon" id="renameSchemeBtn" title="重命名当前方案" style="height:28px;width:28px;">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+    </div>
+    <div class="rows-control">
+      <span class="hide-md">保留前</span>
+      <select class="rows-select" id="visibleRanksSelect" title="设置保留前几行字牌（导出时同步生效）"></select>
+      <span class="hide-md">行字牌</span>
+    </div>
   </div>
 
   <div class="top-actions">
@@ -1600,6 +1878,10 @@
   <section class="board-scroll" id="boardScroll">
     <div class="board-inner">
       <div class="board-grid" id="boardGrid"></div>
+      <footer class="site-credit">
+        <div>本站为 <strong>ヰ世界情緒</strong> 观测者非营利同人整理项目，仅用于个人歌单排布与交流展示。</div>
+        <div>所有曲目、专辑封面与视觉美术的著作权均归属 <strong>ヰ世界情緒 / KAMITSUBAKI STUDIO</strong> 及各原作者所有，感谢创作者们带来的动人作品。如涉及版权问题，请随时告知，本站将立即修改或移除相关内容。</div>
+      </footer>
     </div>
   </section>
 
@@ -1756,13 +2038,13 @@
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal-box">
     <div class="modal-head">
-      <span class="modal-title">默认兜底封面 & 分享</span>
+      <span class="modal-title">默认封面 & 分享</span>
       <button class="btn btn-icon" id="closeSettingsModal">
         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="field-group">
-      <label class="field-label">全局默认兜底封面（无本地图且无 Apple Music 图时显示，可设为向日葵官图）</label>
+      <label class="field-label">全局默认封面（无本地图且无 Apple Music 图时显示，可设为向日葵官图）</label>
       <input type="text" class="field-input" id="defaultCoverUrl" placeholder="粘贴官方原图链接，或下方上传本地图片" />
     </div>
     <div class="field-group">
@@ -1773,7 +2055,7 @@
       <input type="text" class="field-input" id="shareUrlBox" readonly />
     </div>
     <div class="modal-footer">
-      <button class="btn" id="clearDefaultCoverBtn">清除自定义兜底图</button>
+      <button class="btn" id="clearDefaultCoverBtn">清除自定义默认图</button>
       <button class="btn btn-gold" id="saveSettingsBtn">保存设置</button>
     </div>
   </div>
@@ -1842,6 +2124,16 @@
   const LS_DEFAULT_COVER = 'isekai_cards_v2_default_cover';
   const LS_DOCK = 'isekai_cards_v2_dock';
   const LS_LABELS = 'isekai_cards_v2_labels';
+  const LS_SCHEMES = 'isekai_cards_v2_schemes';
+  const LS_ACTIVE_SCHEME = 'isekai_cards_v2_active_scheme';
+  const MAX_SCHEMES = 4;
+  const DEFAULT_VISIBLE_RANKS = 4;
+
+  function clampVisibleRanks(n) {
+    const num = parseInt(n, 10);
+    if (isNaN(num)) return DEFAULT_VISIBLE_RANKS;
+    return Math.max(1, Math.min(RANKS.length, num));
+  }
 
   function makeDefaultLabels() {
     return {
@@ -1850,12 +2142,23 @@
       jokers: { joker_color: 'JOKER', joker_bw: 'JOKER' },
       syncSuitToCard: false,
       syncRankToCard: false,
+      visibleRanks: DEFAULT_VISIBLE_RANKS,
+    };
+  }
+
+  function makeDefaultScheme(idx) {
+    return {
+      name: `方案 ${idx + 1}`,
+      board: {},
+      labelsConfig: makeDefaultLabels(),
     };
   }
 
   // 运行时状态
   let songs = [];
   let songMap = new Map();
+  let schemes = Array.from({ length: MAX_SCHEMES }, (_, i) => makeDefaultScheme(i));
+  let activeSchemeIdx = 0;
   let board = {}; // slotId -> songId
   let customEdits = {}; // songId -> { title?, zh?, customCover? }
   let labelsConfig = makeDefaultLabels();
@@ -1896,7 +2199,30 @@
       jokers: { ...def.jokers, ...(raw.jokers || {}) },
       syncSuitToCard: !!raw.syncSuitToCard,
       syncRankToCard: !!raw.syncRankToCard,
+      visibleRanks: clampVisibleRanks(raw.visibleRanks),
     };
+  }
+
+  function getActiveRanks(cfg = labelsConfig) {
+    return RANKS.slice(0, clampVisibleRanks(cfg && cfg.visibleRanks));
+  }
+
+  function getActiveSlotIds(cfg = labelsConfig) {
+    const ids = new Set(['joker_color', 'joker_bw']);
+    for (const r of getActiveRanks(cfg)) {
+      for (const s of SUITS) ids.add(`${s.key}_${r}`);
+    }
+    return ids;
+  }
+
+  function countActiveFilled(b = board, cfg = labelsConfig) {
+    const activeIds = getActiveSlotIds(cfg);
+    let count = 0;
+    for (const id of activeIds) {
+      const sid = b && b[id];
+      if (sid && (!songMap.size || songMap.has(sid))) count++;
+    }
+    return count;
   }
 
   function getSuitHeaderText(suitKey) {
@@ -1927,6 +2253,7 @@
   function hasCustomLabels() {
     const def = makeDefaultLabels();
     if (labelsConfig.syncSuitToCard || labelsConfig.syncRankToCard) return true;
+    if (clampVisibleRanks(labelsConfig.visibleRanks) !== DEFAULT_VISIBLE_RANKS) return true;
     for (const k of Object.keys(def.suits)) {
       if (getSuitHeaderText(k) !== def.suits[k]) return true;
     }
@@ -1964,9 +2291,38 @@
 
   // 加载本地持久化数据
   function loadLocalState() {
-    try { board = JSON.parse(localStorage.getItem(LS_BOARD) || '{}') || {}; } catch { board = {}; }
     try { customEdits = JSON.parse(localStorage.getItem(LS_CUSTOM) || '{}') || {}; } catch { customEdits = {}; }
-    try { labelsConfig = normalizeLabelsConfig(JSON.parse(localStorage.getItem(LS_LABELS) || 'null')); } catch { labelsConfig = makeDefaultLabels(); }
+    let loadedSchemes = null;
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LS_SCHEMES) || 'null');
+      if (Array.isArray(parsed) && parsed.length) loadedSchemes = parsed;
+    } catch { loadedSchemes = null; }
+
+    if (loadedSchemes) {
+      schemes = Array.from({ length: MAX_SCHEMES }, (_, i) => {
+        const s = loadedSchemes[i];
+        if (!s || typeof s !== 'object') return makeDefaultScheme(i);
+        return {
+          name: (typeof s.name === 'string' && s.name.trim()) ? s.name.trim() : `方案 ${i + 1}`,
+          board: (s.board && typeof s.board === 'object') ? s.board : {},
+          labelsConfig: normalizeLabelsConfig(s.labelsConfig),
+        };
+      });
+    } else {
+      let legacyBoard = {};
+      let legacyLabels = makeDefaultLabels();
+      try { legacyBoard = JSON.parse(localStorage.getItem(LS_BOARD) || '{}') || {}; } catch { legacyBoard = {}; }
+      try { legacyLabels = normalizeLabelsConfig(JSON.parse(localStorage.getItem(LS_LABELS) || 'null')); } catch { legacyLabels = makeDefaultLabels(); }
+      schemes = Array.from({ length: MAX_SCHEMES }, (_, i) => makeDefaultScheme(i));
+      schemes[0].board = legacyBoard;
+      schemes[0].labelsConfig = legacyLabels;
+    }
+
+    const savedIdx = parseInt(localStorage.getItem(LS_ACTIVE_SCHEME) || '0', 10);
+    activeSchemeIdx = (!isNaN(savedIdx) && savedIdx >= 0 && savedIdx < MAX_SCHEMES) ? savedIdx : 0;
+    board = schemes[activeSchemeIdx].board;
+    labelsConfig = schemes[activeSchemeIdx].labelsConfig;
+
     const savedDock = localStorage.getItem(LS_DOCK);
     if (savedDock && ['bottom', 'left', 'right'].includes(savedDock)) {
       setDock(savedDock, false);
@@ -1975,8 +2331,17 @@
     }
   }
 
-  function saveBoard() {
+  function saveSchemes() {
+    schemes[activeSchemeIdx].board = board;
+    schemes[activeSchemeIdx].labelsConfig = labelsConfig;
+    localStorage.setItem(LS_SCHEMES, JSON.stringify(schemes));
+    localStorage.setItem(LS_ACTIVE_SCHEME, String(activeSchemeIdx));
     localStorage.setItem(LS_BOARD, JSON.stringify(board));
+    localStorage.setItem(LS_LABELS, JSON.stringify(labelsConfig));
+  }
+
+  function saveBoard() {
+    saveSchemes();
   }
 
   function saveCustomEdits() {
@@ -1984,13 +2349,95 @@
   }
 
   function saveLabelsConfig() {
-    localStorage.setItem(LS_LABELS, JSON.stringify(labelsConfig));
+    saveSchemes();
   }
+
+  function renderSchemeTabs() {
+    const tabsEl = $('schemeTabs');
+    if (tabsEl) {
+      tabsEl.querySelectorAll('.scheme-tab').forEach((btn, idx) => {
+        const sc = schemes[idx] || makeDefaultScheme(idx);
+        btn.classList.toggle('active', idx === activeSchemeIdx);
+        const nameEl = btn.querySelector('.scheme-name');
+        const badgeEl = btn.querySelector('.scheme-badge');
+        if (nameEl) nameEl.textContent = sc.name;
+        if (badgeEl) badgeEl.textContent = String(countActiveFilled(sc.board, sc.labelsConfig));
+      });
+    }
+    const sel = $('visibleRanksSelect');
+    if (sel) {
+      sel.value = String(clampVisibleRanks(labelsConfig.visibleRanks));
+    }
+  }
+
+  function switchScheme(idx) {
+    if (idx < 0 || idx >= MAX_SCHEMES || idx === activeSchemeIdx) return;
+    schemes[activeSchemeIdx].board = board;
+    schemes[activeSchemeIdx].labelsConfig = labelsConfig;
+    activeSchemeIdx = idx;
+    board = schemes[activeSchemeIdx].board;
+    labelsConfig = schemes[activeSchemeIdx].labelsConfig;
+    selectedSlotId = null;
+    saveSchemes();
+    renderAll();
+    showToast(`已切换至「${schemes[activeSchemeIdx].name}」`);
+  }
+
+  // 初始化“保留前几行字牌”下拉框与方案切换事件
+  (function initBoardToolbar() {
+    const sel = $('visibleRanksSelect');
+    if (sel) {
+      sel.innerHTML = '';
+      for (let i = 1; i <= RANKS.length; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        const endRank = RANKS[i - 1];
+        opt.textContent = i === 1 ? `1 行 (仅 ${RANKS[0]})` : `${i} 行 (${RANKS[0]}~${endRank})`;
+        sel.appendChild(opt);
+      }
+      sel.addEventListener('change', () => {
+        const nextCount = clampVisibleRanks(sel.value);
+        labelsConfig.visibleRanks = nextCount;
+        if (selectedSlotId && !getActiveSlotIds().has(selectedSlotId)) {
+          selectedSlotId = null;
+        }
+        saveLabelsConfig();
+        renderAll();
+        showToast(`已设置为保留前 ${nextCount} 行字牌（共 ${2 + nextCount * 4} 张）`);
+      });
+    }
+
+    const tabsEl = $('schemeTabs');
+    if (tabsEl) {
+      tabsEl.addEventListener('click', (e) => {
+        const tab = e.target.closest('.scheme-tab');
+        if (!tab) return;
+        const idx = parseInt(tab.dataset.scheme, 10);
+        if (!isNaN(idx)) switchScheme(idx);
+      });
+    }
+
+    const renameBtn = $('renameSchemeBtn');
+    if (renameBtn) {
+      renameBtn.addEventListener('click', () => {
+        const cur = schemes[activeSchemeIdx];
+        const nextName = prompt('输入当前方案名称（最多 10 字）：', cur.name);
+        if (nextName === null) return;
+        const trimmed = nextName.trim().slice(0, 10);
+        cur.name = trimmed || `方案 ${activeSchemeIdx + 1}`;
+        saveSchemes();
+        renderSchemeTabs();
+        showToast(`已重命名为「${cur.name}」`);
+      });
+    }
+  })();
 
   // URL 参数分享编解码（无后端分享：?p=slotIdx:songId,... Base64URL）
   function encodeBoardToToken() {
+    const activeIds = getActiveSlotIds();
     const pairs = [];
     for (const [slotId, songId] of Object.entries(board)) {
+      if (!activeIds.has(slotId)) continue;
       const idx = SLOT_INDEX_MAP[slotId];
       if (idx !== undefined && songId) {
         pairs.push(`${idx.toString(36)}:${songId}`);
@@ -2076,11 +2523,28 @@
     } catch (e) {
       console.warn('未能读取 ./data/songs.json，请先运行 preprocess_covers.py 并在本地服务或 GitHub Pages 打开。', e);
       songs = [
-        { id: 'orig_715a992f', title: 'シリウスの心臓', zh: '天狼星的心脏', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: '', source: 'itunes_fallback' },
-        { id: 'orig_b1a89884', title: 'ARCADIA', zh: '', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: '', source: 'itunes_fallback' },
+        { id: 'orig_b8efa1a0', title: 'ANGELIC', zh: '', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_b8efa1a0.webp', source: 'local' },
+        { id: 'orig_b1a89884', title: 'ARCADIA', zh: '', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_b1a89884.webp', source: 'local' },
+        { id: 'orig_81eea4a3', title: 'BREATHE', zh: '', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_81eea4a3.webp', source: 'local' },
+        { id: 'orig_b22595f2', title: 'ETERNAL', zh: '', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_b22595f2.webp', source: 'local' },
+        { id: 'orig_1f2c16b0', title: 'FARAWAY', zh: '', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_1f2c16b0.webp', source: 'local' },
+        { id: 'orig_14583174', title: 'いろはに咲きて', zh: '盛开于伊吕波', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_14583174.webp', source: 'local' },
+        { id: 'orig_1d8c878d', title: 'かたちなきもの', zh: '无形之物', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_1d8c878d.webp', source: 'local' },
+        { id: 'orig_789cd265', title: 'そして白に還る', zh: '然后归于纯白', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_789cd265.webp', source: 'local' },
+        { id: 'orig_2e7d42fb', title: 'とめどなき白情', zh: '无法停止的白情', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_2e7d42fb.webp', source: 'local' },
+        { id: 'orig_5f570bd7', title: 'ほしをみるひと', zh: '看星星的人', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_5f570bd7.webp', source: 'local' },
+        { id: 'orig_f554e47c', title: 'まぼろしの行方', zh: '幻影的方向', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_f554e47c.webp', source: 'local' },
+        { id: 'orig_ec80c6d5', title: 'みらいのかたち', zh: '未来之形', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_ec80c6d5.webp', source: 'local' },
+        { id: 'orig_95b8ec52', title: 'アンビバレント', zh: 'Ambivalent', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_95b8ec52.webp', source: 'local' },
+        { id: 'orig_77004de6', title: 'キミ消失セカイ', zh: '你消失的世界', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_77004de6.webp', source: 'local' },
+        { id: 'orig_4bb48bba', title: 'キレイナヒカリ', zh: '', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_4bb48bba.webp', source: 'local' },
+        { id: 'orig_567e00d0', title: 'システムズコア', zh: 'Systems Core', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_567e00d0.webp', source: 'local' },
+        { id: 'orig_715a992f', title: 'シリウスの心臓', zh: '天狼星的心脏', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_715a992f.webp', source: 'local' },
+        { id: 'orig_278e50b3', title: 'ジオラマドラマ', zh: 'Diorama Drama', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: './covers/orig_278e50b3.webp', source: 'local' },
         { id: 'orig_67288552', title: '物語りのワルツ', zh: '叙述者的华尔兹', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: '', source: 'itunes_fallback' },
+        { id: 'orig_cabac043', title: 'ANEMONE', zh: '', category: 'original', isLive: false, liveName: '', artist: 'ヰ世界情緒', cover: '', source: 'itunes_fallback' },
       ];
-      showToast('未检测到 ./data/songs.json（已启用最小演示模式）');
+      showToast('未检测到 ./data/songs.json（已启用 20 首本地演示模式）');
     }
     songMap = new Map(songs.map(s => [s.id, s]));
 
@@ -2213,8 +2677,9 @@
       boardGrid.appendChild(sh);
     }
 
-    // Row 2..14: A ~ 2（点击可编辑）
-    for (const r of RANKS) {
+    // Row 2..14: 按保留行数渲染前 N 行字牌（点击可编辑）
+    const activeRanks = getActiveRanks();
+    for (const r of activeRanks) {
       const text = getRankHeaderText(r);
       const rl = document.createElement('div');
       const rlIsCjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(text);
@@ -2229,8 +2694,12 @@
       }
     }
 
-    const filled = Object.keys(board).length;
+    const totalSlots = 2 + activeRanks.length * SUITS.length;
+    const filled = countActiveFilled();
     $('filledCount').textContent = String(filled).padStart(2, '0');
+    const totalEl = $('totalSlotsCount');
+    if (totalEl) totalEl.textContent = String(totalSlots);
+    renderSchemeTabs();
   }
 
   function createSlotEl(slot) {
@@ -2284,7 +2753,7 @@
         </div>
         <div class="card-art-frame">
           ${sv.cover
-            ? `<img src="${sv.cover}" alt="" draggable="false" loading="lazy" />`
+            ? `<img src="${sv.cover}" alt="" draggable="false" loading="lazy" decoding="async" />`
             : `<div class="card-art-placeholder">ヰ</div>`}
         </div>
         <div class="card-footer">
@@ -2337,7 +2806,11 @@
 
   // 渲染待选曲库
   function renderPool() {
-    const usedIds = new Set(Object.values(board));
+    const activeIds = getActiveSlotIds();
+    const usedIds = new Set();
+    for (const id of activeIds) {
+      if (board[id]) usedIds.add(board[id]);
+    }
     const q = searchQuery.trim().toLowerCase();
 
     const filtered = songs.filter(s => {
@@ -2376,7 +2849,7 @@
           <svg viewBox="0 0 10 16"><circle cx="2.5" cy="3" r="1.2"/><circle cx="7.5" cy="3" r="1.2"/><circle cx="2.5" cy="8" r="1.2"/><circle cx="7.5" cy="8" r="1.2"/><circle cx="2.5" cy="13" r="1.2"/><circle cx="7.5" cy="13" r="1.2"/></svg>
         </div>
         <div class="pool-thumb">
-          ${sv.cover ? `<img src="${sv.cover}" alt="" draggable="false" loading="lazy" />` : `<span class="pool-thumb-ph">ヰ</span>`}
+          ${sv.cover ? `<img src="${sv.cover}" alt="" draggable="false" loading="lazy" decoding="async" />` : `<span class="pool-thumb-ph">ヰ</span>`}
         </div>
         <div class="pool-meta">
           <div class="pool-title-row">
@@ -2468,23 +2941,28 @@
     if (!dragState) return;
     dragState.x = x;
     dragState.y = y;
-    dragGhost.style.left = x + 'px';
-    dragGhost.style.top = y + 'px';
+    dragGhost.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
 
-    if (dragState.hoveredSlot) {
-      dragState.hoveredSlot.classList.remove('drag-over');
-      dragState.hoveredSlot = null;
-    }
-    const el = document.elementFromPoint(x, y);
-    const slotEl = el ? el.closest('.card-slot') : null;
-    if (slotEl) {
-      slotEl.classList.add('drag-over');
-      dragState.hoveredSlot = slotEl;
-    }
+    if (dragState.rafId) return;
+    dragState.rafId = requestAnimationFrame(() => {
+      if (!dragState) return;
+      dragState.rafId = 0;
+      const el = document.elementFromPoint(dragState.x, dragState.y);
+      const slotEl = el ? el.closest('.card-slot') : null;
+      if (slotEl !== dragState.hoveredSlot) {
+        if (dragState.hoveredSlot) dragState.hoveredSlot.classList.remove('drag-over');
+        if (slotEl) slotEl.classList.add('drag-over');
+        dragState.hoveredSlot = slotEl;
+      }
+    });
   }
 
   function endDrag(cancel = false) {
     if (!dragState) return;
+    if (dragState.rafId) {
+      cancelAnimationFrame(dragState.rafId);
+      dragState.rafId = 0;
+    }
     stopEdgeScroll();
     document.body.classList.remove('is-dragging');
     dragGhost.style.display = 'none';
@@ -2774,12 +3252,13 @@
 
   $('clearBtn').addEventListener('click', () => {
     if (!Object.keys(board).length) return;
-    if (confirm('确定清空当前 54 个牌位吗？')) {
+    const totalSlots = 2 + getActiveRanks().length * SUITS.length;
+    if (confirm(`确定清空当前方案（${schemes[activeSchemeIdx].name}）的 ${totalSlots} 个牌位吗？`)) {
       board = {};
       selectedSlotId = null;
       saveBoard();
       renderAll();
-      showToast('画布已清空');
+      showToast('当前方案画布已清空');
     }
   });
 
@@ -2851,7 +3330,7 @@
     localStorage.removeItem(LS_DEFAULT_COVER);
     $('settingsModal').classList.remove('open');
     renderAll();
-    showToast('已清除自定义兜底图');
+    showToast('已清除自定义默认图');
   });
   $('saveSettingsBtn').addEventListener('click', async () => {
     const file = $('defaultCoverFile').files?.[0];
@@ -2921,7 +3400,9 @@
   $('labelsBtn').addEventListener('click', () => openLabelModal(null));
   $('closeLabelModal').addEventListener('click', () => $('labelModal').classList.remove('open'));
   $('resetLabelsBtn').addEventListener('click', () => {
+    const keepVisibleRanks = clampVisibleRanks(labelsConfig.visibleRanks);
     labelsConfig = makeDefaultLabels();
+    labelsConfig.visibleRanks = keepVisibleRanks;
     saveLabelsConfig();
     openLabelModal(null);
     renderBoard();
@@ -2929,6 +3410,7 @@
   });
   $('saveLabelsBtn').addEventListener('click', () => {
     const next = makeDefaultLabels();
+    next.visibleRanks = clampVisibleRanks(labelsConfig.visibleRanks);
     next.syncSuitToCard = $('syncSuitToggle').checked;
     next.syncRankToCard = $('syncRankToggle').checked;
     next.jokers.joker_color = $('lbl_joker_color').value.trim() || 'JOKER';
@@ -2994,7 +3476,7 @@
   });
   $('enterFullscreenBtn').addEventListener('click', () => {
     $('exportModal').classList.remove('open');
-    if (exportOrientation === 'landscape' && $('exportPreview').src) {
+    if ($('exportPreview').src) {
       $('exportFullscreenImg').src = $('exportPreview').src;
       document.body.classList.add('export-fullscreen-mode');
     } else {
@@ -3070,10 +3552,14 @@
     });
     showToast(orientation === 'landscape' ? '正在生成横版高清全图...' : '正在生成竖版高清全图...');
 
-    // 预加载所有已填入卡牌图片
+    // 预加载当前保留牌位中已填入的卡牌图片
+    const activeRanks = getActiveRanks();
+    const activeIds = getActiveSlotIds();
+    const totalExportCards = 2 + activeRanks.length * SUITS.length;
     const imgCache = new Map();
-    await Promise.all(Object.values(board).map(async (sid) => {
-      if (!imgCache.has(sid) && songMap.has(sid)) {
+    await Promise.all(Array.from(activeIds).map(async (slotId) => {
+      const sid = board[slotId];
+      if (sid && !imgCache.has(sid) && songMap.has(sid)) {
         const sv = getSongView(songMap.get(sid));
         imgCache.set(sid, await loadImgForCanvas(sv.cover));
       }
@@ -3084,6 +3570,92 @@
     const FONT_UI = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
     const FONT_POKER = '"Times New Roman", Georgia, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
     const hasCjk = (s) => /[\u3040-\u30ff\u3400-\u9fff]/.test(s || '');
+
+    // ---- 统一鎏金质感辅助 ----
+    function goldGrad(x, y, w, h, a = 0.7) {
+      const g = ctx.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, `rgba(255, 243, 214, ${a})`);
+      g.addColorStop(0.35, `rgba(200, 168, 110, ${a * 0.75})`);
+      g.addColorStop(0.65, `rgba(244, 228, 193, ${a})`);
+      g.addColorStop(1, `rgba(150, 118, 70, ${a * 0.8})`);
+      return g;
+    }
+    function goldTextGrad(y, h) {
+      const g = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.55, '#f4e4c1');
+      g.addColorStop(1, '#cdb27c');
+      return g;
+    }
+    function drawCorners(x, y, w, h, len, lw, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'square';
+      [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx + sx * len, cy);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx, cy + sy * len);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+    function drawDiamond(cx, cy, r) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(226, 204, 160, 0.75)';
+      ctx.shadowColor = 'rgba(226, 204, 160, 0.6)';
+      ctx.shadowBlur = r * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    // 铭牌：深蓝底 + 强调色底光 + 鎏金双线
+    function drawPlate(x, y, w, h, r, accent, diamonds) {
+      ctx.save();
+      drawRoundRect(ctx, x, y, w, h, r);
+      const base = ctx.createLinearGradient(0, y, 0, y + h);
+      base.addColorStop(0, 'rgba(30, 35, 58, 0.94)');
+      base.addColorStop(1, 'rgba(10, 12, 22, 0.96)');
+      ctx.fillStyle = base;
+      ctx.fill();
+      if (accent) {
+        ctx.save();
+        ctx.clip();
+        const glow = ctx.createRadialGradient(x + w / 2, y + h * 1.3, 2, x + w / 2, y + h * 1.3, Math.max(w, h) * 0.7);
+        glow.addColorStop(0, accent);
+        glow.addColorStop(1, 'transparent');
+        ctx.globalAlpha = 0.18;
+        ctx.fillStyle = glow;
+        ctx.fillRect(x, y, w, h);
+        ctx.restore();
+      }
+      drawRoundRect(ctx, x, y, w, h, r);
+      ctx.strokeStyle = goldGrad(x, y, w, h, 0.62);
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      drawRoundRect(ctx, x + 3.5, y + 3.5, w - 7, h - 7, Math.max(2, r - 3));
+      ctx.strokeStyle = 'rgba(226, 204, 160, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      if (diamonds) {
+        drawDiamond(x + 14, y + h / 2, 3);
+        drawDiamond(x + w - 14, y + h / 2, 3);
+      }
+      ctx.restore();
+    }
+    function glowText(text, x, y, color, blur) {
+      ctx.save();
+      ctx.shadowColor = color;
+      ctx.shadowBlur = blur;
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+      ctx.shadowBlur = 0;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
 
     function drawCardSlot(slot, x, y, cardW, cardH) {
       const k = cardW / 320;
@@ -3098,12 +3670,18 @@
 
       drawRoundRect(ctx, x, y, cardW, cardH, radius);
       if (!sid || !songMap.has(sid)) {
-        ctx.fillStyle = 'rgba(12, 15, 26, 0.82)';
+        ctx.fillStyle = 'rgba(12, 15, 26, 0.86)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(226, 204, 160, 0.2)';
-        ctx.lineWidth = Math.max(1.2, 1.5 * k);
+        ctx.strokeStyle = goldGrad(x, y, cardW, cardH, 0.38);
+        ctx.lineWidth = Math.max(1.4, 1.8 * k);
         ctx.stroke();
-        ctx.fillStyle = 'rgba(226, 204, 160, 0.28)';
+        drawCorners(x + 7 * k, y + 7 * k, cardW - 14 * k, cardH - 14 * k, 12 * k, Math.max(1, 1.2 * k), 'rgba(226, 204, 160, 0.45)');
+        ctx.beginPath();
+        ctx.arc(x + cardW / 2, y + cardH / 2, cardW * 0.23, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(226, 204, 160, 0.26)';
+        ctx.lineWidth = Math.max(1, 1.3 * k);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(226, 204, 160, 0.55)';
         const emptyFs = Math.round((cornerText.length > 6 ? 21 : 27) * k);
         ctx.font = `600 ${emptyFs}px ${hasCjk(cornerText) ? FONT_UI : FONT_POKER}`;
         ctx.textAlign = 'center';
@@ -3123,15 +3701,15 @@
 
       if (img) {
         ctx.save();
-        ctx.globalAlpha = 0.34;
-        ctx.filter = `blur(${Math.max(14, Math.round(24 * k))}px) saturate(1.4)`;
+        ctx.globalAlpha = 0.6;
+        ctx.filter = `blur(${Math.max(14, Math.round(24 * k))}px) saturate(1.8) brightness(0.9)`;
         ctx.drawImage(img, x - 24, y - 24, cardW + 48, cardH + 48);
         ctx.restore();
       }
 
       const shade = ctx.createLinearGradient(0, y, 0, y + cardH);
-      shade.addColorStop(0, 'rgba(10,12,22,0.58)');
-      shade.addColorStop(0.5, 'rgba(10,12,22,0.28)');
+      shade.addColorStop(0, 'rgba(10,12,22,0.5)');
+      shade.addColorStop(0.5, 'rgba(10,12,22,0.1)');
       shade.addColorStop(1, 'rgba(8,10,18,0.88)');
       ctx.fillStyle = shade;
       ctx.fillRect(x, y, cardW, cardH);
@@ -3157,6 +3735,19 @@
       const artX = x + pad;
       const artR = Math.max(6, Math.round(10 * k));
       ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+      ctx.shadowBlur = 14 * k;
+      ctx.shadowOffsetY = 5 * k;
+      drawRoundRect(ctx, artX - 4 * k, artY - 4 * k, artS + 8 * k, artS + 8 * k, artR + 3 * k);
+      ctx.fillStyle = 'rgba(6, 8, 14, 0.92)';
+      ctx.fill();
+      ctx.restore();
+      drawRoundRect(ctx, artX - 4 * k, artY - 4 * k, artS + 8 * k, artS + 8 * k, artR + 3 * k);
+      ctx.strokeStyle = goldGrad(artX, artY, artS, artS, 0.55);
+      ctx.lineWidth = Math.max(1, 1.4 * k);
+      ctx.stroke();
+
+      ctx.save();
       drawRoundRect(ctx, artX, artY, artS, artS, artR);
       ctx.clip();
       if (img) {
@@ -3176,7 +3767,7 @@
       ctx.restore();
 
       drawRoundRect(ctx, artX, artY, artS, artS, artR);
-      ctx.strokeStyle = 'rgba(226, 204, 160, 0.26)';
+      ctx.strokeStyle = 'rgba(244, 228, 193, 0.5)';
       ctx.lineWidth = Math.max(1, 1.5 * k);
       ctx.stroke();
 
@@ -3185,14 +3776,24 @@
       const footerH = y + cardH - footerTop;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      const divY = footerTop + 8 * k;
+      const dg = ctx.createLinearGradient(x + cardW * 0.18, 0, x + cardW * 0.82, 0);
+      dg.addColorStop(0, 'transparent'); dg.addColorStop(0.5, 'rgba(226, 204, 160, 0.6)'); dg.addColorStop(1, 'transparent');
+      ctx.fillStyle = dg;
+      ctx.fillRect(x + cardW * 0.18, divY, cardW * 0.64, Math.max(1, k));
       ctx.fillStyle = '#f3efe6';
       const titleFs = Math.max(13, Math.round(23 * k));
       ctx.font = `600 ${titleFs}px ${FONT_UI}`;
       const jpY = sv.zh ? footerTop + footerH * 0.36 : footerTop + footerH * 0.50;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+      ctx.shadowBlur = 3 * k;
+      ctx.fillStyle = goldTextGrad(jpY, titleFs);
       ctx.fillText(truncateText(ctx, sv.title, cardW - Math.round(24 * k)), x + cardW / 2, jpY);
+      ctx.restore();
 
       if (sv.zh) {
-        ctx.fillStyle = 'rgba(235, 229, 218, 0.65)';
+        ctx.fillStyle = 'rgba(226, 204, 160, 0.72)';
         const zhFs = Math.max(11, Math.round(18 * k));
         ctx.font = `400 ${zhFs}px ${FONT_UI}`;
         ctx.fillText(truncateText(ctx, sv.zh, cardW - Math.round(24 * k)), x + cardW / 2, footerTop + footerH * 0.72);
@@ -3205,8 +3806,14 @@
       if (slot.id === 'joker_color') ctx.strokeStyle = 'rgba(244, 214, 152, 0.62)';
       else if (slot.id === 'joker_bw') ctx.strokeStyle = 'rgba(206, 216, 236, 0.52)';
       else ctx.strokeStyle = 'rgba(226, 204, 160, 0.42)';
-      ctx.lineWidth = Math.max(1.5, 2 * k);
+      ctx.lineWidth = Math.max(1.8, 2.4 * k);
       ctx.stroke();
+      if (slot.id !== 'joker_bw') {
+        drawRoundRect(ctx, x, y, cardW, cardH, radius);
+        ctx.strokeStyle = goldGrad(x, y, cardW, cardH, slot.id === 'joker_color' ? 0.95 : 0.55);
+        ctx.stroke();
+      }
+      drawCorners(x + 5 * k, y + 5 * k, cardW - 10 * k, cardH - 10 * k, 12 * k, Math.max(1, 1.6 * k), 'rgba(244, 228, 193, 0.85)');
     }
 
     function drawBackground(W, H) {
@@ -3228,30 +3835,41 @@
       orb2.addColorStop(1, 'transparent');
       ctx.fillStyle = orb2;
       ctx.fillRect(0, 0, W, H);
+
+      const orb3 = ctx.createRadialGradient(W * 0.5, H, 20, W * 0.5, H, Math.max(W, H) * 0.4);
+      orb3.addColorStop(0, 'rgba(115, 230, 194, 0.08)');
+      orb3.addColorStop(1, 'transparent');
+      ctx.fillStyle = orb3;
+      ctx.fillRect(0, 0, W, H);
+
+      const vg = ctx.createRadialGradient(W / 2, H * 0.4, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
+      vg.addColorStop(0, 'transparent');
+      vg.addColorStop(1, 'rgba(0, 0, 0, 0.42)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+
+      const n = Math.round(W * H / 900);
+      for (let i = 0; i < n; i++) {
+        ctx.fillStyle = 'rgba(255, 245, 224, ' + (Math.random() * 0.05) + ')';
+        ctx.fillRect(Math.random() * W, Math.random() * H, 1.5, 1.5);
+      }
     }
 
     if (orientation === 'portrait') {
       const W = 1600;
       const padX = 72;
-      const topTitleH = 110;
+      const topTitleH = 64;
       const rowLabelW = 54;
       const gap = 22;
       const cardW = Math.floor((W - padX * 2 - rowLabelW - gap * 4) / 4);
       const cardH = Math.floor(cardW * 1.5);
       const suitRowH = 62;
       const footerH = 210;
-      const totalH = topTitleH + cardH + gap + suitRowH + gap + RANKS.length * (cardH + gap) + footerH;
+      const totalH = topTitleH + cardH + gap + suitRowH + gap + activeRanks.length * (cardH + gap) + footerH;
 
       canvas.width = W;
       canvas.height = totalH;
       drawBackground(W, totalH);
-
-      // 顶部标题
-      ctx.fillStyle = '#f4e4c1';
-      ctx.font = `600 32px ${FONT_UI}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('ヰ世界情緒 · IsekaiRank', W / 2, 58);
 
       const colX = (c) => padX + rowLabelW + gap + c * (cardW + gap);
 
@@ -3264,24 +3882,19 @@
       SUITS.forEach((s, idx) => {
         const x = colX(idx);
         const sText = getSuitHeaderText(s.key);
-        drawRoundRect(ctx, x, suitY, cardW, suitRowH, 10);
-        ctx.fillStyle = 'rgba(15, 19, 34, 0.85)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(226, 204, 160, 0.18)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        drawPlate(x, suitY, cardW, suitRowH, 10, s.color, true);
         ctx.fillStyle = s.color;
         ctx.font = hasCjk(sText) || sText.length > 2 ? `600 ${sText.length > 4 ? 20 : 24}px ${FONT_UI}` : `32px ${FONT_POKER}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(truncateText(ctx, sText, cardW - 24), x + cardW / 2, suitY + suitRowH / 2 + 1);
+        glowText(truncateText(ctx, sText, cardW - 48), x + cardW / 2, suitY + suitRowH / 2 + 1, s.color, 12);
       });
 
-      // 13 行
+      // 保留的前 N 行字牌
       const gridStartY = suitY + suitRowH + gap;
-      for (let rIdx = 0; rIdx < RANKS.length; rIdx++) {
+      for (let rIdx = 0; rIdx < activeRanks.length; rIdx++) {
         const y = gridStartY + rIdx * (cardH + gap);
-        const rText = getRankHeaderText(RANKS[rIdx]);
+        const rText = getRankHeaderText(activeRanks[rIdx]);
         ctx.fillStyle = 'rgba(226, 204, 160, 0.72)';
         ctx.font = hasCjk(rText) || rText.length > 2 ? `600 ${rText.length > 2 ? 18 : 24}px ${FONT_UI}` : `600 26px ${FONT_POKER}`;
         ctx.textAlign = 'center';
@@ -3289,13 +3902,13 @@
         ctx.fillText(truncateText(ctx, rText, rowLabelW + 10), padX + rowLabelW / 2, y + cardH / 2);
 
         for (let cIdx = 0; cIdx < SUITS.length; cIdx++) {
-          const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${SUITS[cIdx].key}_${RANKS[rIdx]}`]];
+          const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${SUITS[cIdx].key}_${activeRanks[rIdx]}`]];
           drawCardSlot(slot, colX(cIdx), y, cardW, cardH);
         }
       }
 
       // 底部二维码页脚
-      const footerY = gridStartY + RANKS.length * (cardH + gap) + 18;
+      const footerY = gridStartY + activeRanks.length * (cardH + gap) + 18;
       ctx.strokeStyle = 'rgba(226, 204, 160, 0.22)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -3316,53 +3929,45 @@
 
       ctx.fillStyle = 'rgba(235, 229, 218, 0.68)';
       ctx.font = `400 20px ${FONT_UI}`;
-      ctx.fillText('扫码排一副属于你的 54 张扑克牌', padX, qrY + 76);
+      const portraitSubtitle = activeRanks.length === RANKS.length
+        ? '五十四章 · 情緒牌譜 · 扫码启封，执牌観測'
+        : `${totalExportCards} 张 · 情緒牌譜 · 扫码启封，执牌観測`;
+      ctx.fillText(portraitSubtitle, padX, qrY + 76);
 
       ctx.fillStyle = 'rgba(226, 204, 160, 0.85)';
       ctx.font = '500 19px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.fillText(QR_SITE_URL, padX, qrY + 114);
     } else {
-      // 横版：4 行花色 × 13 列点数 + 右侧同尺寸双 JOKER 与二维码铭牌列
+      // 横版：4 行花色 × N 列点数 + 右侧同尺寸双 JOKER 与二维码铭牌列
+      const rankCols = activeRanks.length;
       const cardW = 192;
       const cardH = 288;
       const gap = 18;
       const padX = 64;
       const suitColW = 128;
       const jokerGap = 34;
-      const topTitleH = 104;
+      const topTitleH = 58;
       const rankRowH = 52;
       const padB = 58;
 
-      const W = padX + suitColW + gap + 13 * cardW + 12 * gap + jokerGap + cardW + padX;
+      const W = padX + suitColW + gap + rankCols * cardW + Math.max(0, rankCols - 1) * gap + jokerGap + cardW + padX;
       const H = topTitleH + rankRowH + gap + 4 * cardH + 3 * gap + padB;
 
       canvas.width = W;
       canvas.height = H;
       drawBackground(W, H);
 
-      // 顶部标题
-      ctx.fillStyle = '#f4e4c1';
-      ctx.font = `600 34px ${FONT_UI}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('ヰ世界情緒 · IsekaiRank', W / 2, 54);
-
       const gridLeftX = padX + suitColW + gap;
-      const rankColX = (rIdx) => gridLeftX + (RANKS.length - 1 - rIdx) * (cardW + gap);
+      const rankColX = (rIdx) => gridLeftX + (rankCols - 1 - rIdx) * (cardW + gap);
       const suitRowY = (sIdx) => topTitleH + rankRowH + gap + sIdx * (cardH + gap);
-      const jokerColX = gridLeftX + 13 * cardW + 12 * gap + jokerGap;
+      const jokerColX = gridLeftX + rankCols * cardW + Math.max(0, rankCols - 1) * gap + jokerGap;
 
-      // 顶部 13 点数列标
-      for (let rIdx = 0; rIdx < RANKS.length; rIdx++) {
+      // 顶部 N 点数列标
+      for (let rIdx = 0; rIdx < rankCols; rIdx++) {
         const x = rankColX(rIdx);
-        const rText = getRankHeaderText(RANKS[rIdx]);
-        drawRoundRect(ctx, x, topTitleH, cardW, rankRowH, 8);
-        ctx.fillStyle = 'rgba(15, 19, 34, 0.82)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(226, 204, 160, 0.16)';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(226, 204, 160, 0.84)';
+        const rText = getRankHeaderText(activeRanks[rIdx]);
+        drawPlate(x, topTitleH, cardW, rankRowH, 8, '#e2cca0', true);
+        ctx.fillStyle = '#f4e4c1';
         ctx.font = hasCjk(rText) || rText.length > 2 ? `600 ${rText.length > 3 ? 18 : 22}px ${FONT_UI}` : `700 24px ${FONT_POKER}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -3370,44 +3975,34 @@
       }
 
       // 右侧 JOKER 列标
-      drawRoundRect(ctx, jokerColX, topTitleH, cardW, rankRowH, 8);
-      ctx.fillStyle = 'rgba(18, 22, 38, 0.86)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(244, 214, 152, 0.34)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
+      drawPlate(jokerColX, topTitleH, cardW, rankRowH, 8, '#f4d698', true);
       ctx.fillStyle = '#f4d698';
       ctx.font = '700 20px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('JOKER', jokerColX + cardW / 2, topTitleH + rankRowH / 2 + 1);
 
-      // 4 行花色 + 52 张牌
+      // 4 行花色 + 保留列的牌
       for (let sIdx = 0; sIdx < SUITS.length; sIdx++) {
         const s = SUITS[sIdx];
         const y = suitRowY(sIdx);
         const sText = getSuitHeaderText(s.key);
 
-        drawRoundRect(ctx, padX, y, suitColW, cardH, 12);
-        ctx.fillStyle = 'rgba(15, 19, 34, 0.84)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(226, 204, 160, 0.18)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
+        drawPlate(padX, y, suitColW, cardH, 12, s.color, false);
+        drawCorners(padX + 8, y + 8, suitColW - 16, cardH - 16, 10, 1.4, 'rgba(244, 228, 193, 0.6)');
         ctx.fillStyle = s.color;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         if (sText.length <= 2) {
           ctx.font = hasCjk(sText) ? `600 26px ${FONT_UI}` : `44px ${FONT_POKER}`;
-          ctx.fillText(sText, padX + suitColW / 2, y + cardH / 2);
+          glowText(sText, padX + suitColW / 2, y + cardH / 2, s.color, 18);
         } else {
           ctx.font = `600 20px ${FONT_UI}`;
-          ctx.fillText(truncateText(ctx, sText, suitColW - 16), padX + suitColW / 2, y + cardH / 2);
+          glowText(truncateText(ctx, sText, suitColW - 16), padX + suitColW / 2, y + cardH / 2, s.color, 12);
         }
 
-        for (let rIdx = 0; rIdx < RANKS.length; rIdx++) {
-          const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${s.key}_${RANKS[rIdx]}`]];
+        for (let rIdx = 0; rIdx < rankCols; rIdx++) {
+          const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${s.key}_${activeRanks[rIdx]}`]];
           drawCardSlot(slot, rankColX(rIdx), y, cardW, cardH);
         }
       }
@@ -3422,9 +4017,10 @@
       drawRoundRect(ctx, jokerColX, qrBoxY, cardW, qrBoxH, 12);
       ctx.fillStyle = 'rgba(12, 16, 28, 0.88)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(226, 204, 160, 0.28)';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = goldGrad(jokerColX, qrBoxY, cardW, qrBoxH, 0.55);
+      ctx.lineWidth = 2;
       ctx.stroke();
+      drawCorners(jokerColX + 7, qrBoxY + 7, cardW - 14, qrBoxH - 14, 12, 1.4, 'rgba(244, 228, 193, 0.7)');
 
       // 顶部『ヰ』印记
       ctx.beginPath();
@@ -3444,7 +4040,10 @@
 
       ctx.fillStyle = 'rgba(235, 229, 218, 0.58)';
       ctx.font = `400 14px ${FONT_UI}`;
-      ctx.fillText('54 张扑克牌排布', jokerColX + cardW / 2, qrBoxY + 174);
+      const landscapeSubtitle = activeRanks.length === RANKS.length
+        ? '五十四章 · 情緒牌譜'
+        : `${totalExportCards} 张 · 情緒牌譜`;
+      ctx.fillText(landscapeSubtitle, jokerColX + cardW / 2, qrBoxY + 174);
 
       // 二维码主体
       const qrSize = 152;
@@ -3454,7 +4053,7 @@
 
       ctx.fillStyle = 'rgba(244, 228, 193, 0.9)';
       ctx.font = `500 16px ${FONT_UI}`;
-      ctx.fillText('扫码制作同款', jokerColX + cardW / 2, qrY + qrSize + 44);
+      ctx.fillText('扫码启封 · 执牌観測', jokerColX + cardW / 2, qrY + qrSize + 44);
 
       ctx.fillStyle = 'rgba(226, 204, 160, 0.68)';
       ctx.font = '400 12px ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -3481,31 +4080,45 @@
   const bgCanvas = $('bgCanvas');
   const bgCtx = bgCanvas.getContext('2d');
   let stars = [];
+  let bgBaseGrad = null;
+  let bgRafPending = false;
 
   function initBg() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    bgCanvas.width = window.innerWidth * dpr;
-    bgCanvas.height = window.innerHeight * dpr;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    bgCanvas.width = Math.round(w * dpr);
+    bgCanvas.height = Math.round(h * dpr);
     bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgBaseGrad = bgCtx.createLinearGradient(0, 0, 0, h);
+    bgBaseGrad.addColorStop(0, '#070a15');
+    bgBaseGrad.addColorStop(0.5, '#0b1020');
+    bgBaseGrad.addColorStop(1, '#060810');
     stars = Array.from({ length: 75 }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight * 2.2,
+      x: Math.random() * w,
+      y: Math.random() * h * 2.2,
       r: Math.random() * 1.2 + 0.3,
       a: Math.random() * 0.45 + 0.15,
     }));
     drawBg();
   }
 
+  function scheduleBg() {
+    if (bgRafPending) return;
+    bgRafPending = true;
+    requestAnimationFrame(() => {
+      bgRafPending = false;
+      drawBg();
+    });
+  }
+
   function drawBg() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const scrollRatio = boardScroll.scrollTop / Math.max(1, boardScroll.scrollHeight - boardScroll.clientHeight);
+    const scrollTop = boardScroll.scrollTop;
+    const scrollRatio = scrollTop / Math.max(1, boardScroll.scrollHeight - boardScroll.clientHeight);
 
-    const grad = bgCtx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#070a15');
-    grad.addColorStop(0.5, '#0b1020');
-    grad.addColorStop(1, '#060810');
-    bgCtx.fillStyle = grad;
+    bgCtx.fillStyle = bgBaseGrad || '#070a15';
     bgCtx.fillRect(0, 0, w, h);
 
     // 细金天体仪星轨
@@ -3536,7 +4149,7 @@
 
     // 星点视差
     for (const st of stars) {
-      const sy = (st.y - boardScroll.scrollTop * 0.18) % (h + 40);
+      const sy = (st.y - scrollTop * 0.18) % (h + 40);
       const y = sy < -20 ? sy + h + 40 : sy;
       bgCtx.fillStyle = `rgba(244, 232, 208, ${st.a})`;
       bgCtx.beginPath();
@@ -3546,7 +4159,7 @@
   }
 
   window.addEventListener('resize', initBg);
-  boardScroll.addEventListener('scroll', () => requestAnimationFrame(drawBg), { passive: true });
+  boardScroll.addEventListener('scroll', scheduleBg, { passive: true });
 
   function escapeHtml(s) {
     return (s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));

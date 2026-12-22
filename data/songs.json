@@ -2803,5 +2803,82 @@
     "artist": "V.W.P",
     "cover": "./covers/vwp_live_ff19da87.webp",
     "source": "local"
+  },
+  {
+    "id": "col_874efedf",
+    "title": "レッド・パージ！！！",
+    "zh": "",
+    "category": "collab",
+    "isLive": false,
+    "liveName": "",
+    "artist": "LOLUET × ヰ世界情緒",
+    "cover": "./covers/col_874efedf.webp",
+    "source": "local"
+  },
+  {
+    "id": "col_0b8dfd2b",
+    "title": "KAMIKAMI",
+    "zh": "",
+    "category": "collab",
+    "isLive": false,
+    "liveName": "",
+    "artist": "Studio Clickboom × ヰ世界情緒",
+    "cover": "./covers/col_0b8dfd2b.webp",
+    "source": "local"
+  },
+  {
+    "id": "col_f8bf4349",
+    "title": "風の名前",
+    "zh": "",
+    "category": "collab",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒",
+    "cover": "./covers/col_f8bf4349.webp",
+    "source": "local"
+  },
+  {
+    "id": "col_363ec4f6",
+    "title": "Alias",
+    "zh": "",
+    "category": "collab",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒 × ナナホシ管弦楽団",
+    "cover": "./covers/col_363ec4f6.webp",
+    "source": "local"
+  },
+  {
+    "id": "col_808108ec",
+    "title": "お話の続きは、また明日。",
+    "zh": "",
+    "category": "collab",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒",
+    "cover": "./covers/col_808108ec.webp",
+    "source": "local"
+  },
+  {
+    "id": "col_6019eca4",
+    "title": "ヨビゴエ",
+    "zh": "",
+    "category": "collab",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒",
+    "cover": "./covers/col_6019eca4.webp",
+    "source": "local"
+  },
+  {
+    "id": "col_39f51898",
+    "title": "双生コンフリクト",
+    "zh": "",
+    "category": "collab",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒",
+    "cover": "./covers/col_39f51898.webp",
+    "source": "local"
   }
 ]
