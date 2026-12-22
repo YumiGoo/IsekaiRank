@@ -3827,13 +3827,33 @@
       ctx.restore();
     }
 
+    // 跨浏览器兼容的封面氛围晕染（不依赖 ctx.filter，iOS/手机浏览器同样生效）
+    const ambientCanvas = document.createElement('canvas');
+    ambientCanvas.width = 16;
+    ambientCanvas.height = 24;
+    const ambientCtx = ambientCanvas.getContext('2d');
+
+    // 亚麻布纹棉纸肌理 Pattern（与网页 .card-texture 保持一致）
+    const weaveCanvas = document.createElement('canvas');
+    weaveCanvas.width = 12;
+    weaveCanvas.height = 12;
+    const wCtx = weaveCanvas.getContext('2d');
+    wCtx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+    wCtx.fillRect(0, 0, 12, 1);
+    wCtx.fillRect(0, 0, 1, 12);
+    wCtx.fillStyle = 'rgba(226, 204, 160, 0.032)';
+    wCtx.fillRect(6, 0, 1, 12);
+    wCtx.fillRect(0, 6, 12, 1);
+    const weavePattern = ctx.createPattern(weaveCanvas, 'repeat');
+
     function drawCardSlot(slot, x, y, cardW, cardH) {
       const k = cardW / 320;
-      const radius = Math.max(10, Math.round(16 * k));
-      const pad = Math.max(10, Math.round(18 * k));
-      const headMidY = y + Math.round(29 * k);
-      const artY = y + Math.round(52 * k);
-      const artS = cardW - pad * 2;
+      const radius = Math.max(8, Math.round(14 * k));
+      const pad = Math.max(12, Math.round(20 * k));
+      const headMidY = y + Math.round(31 * k);
+      const artY = y + Math.round(54 * k);
+      const artS = cardW - pad * 2 - Math.round(6 * k);
+      const artX = x + Math.round((cardW - artS) / 2);
       const corner = getCardCornerDisplay(slot);
       const cornerText = slot.suit ? `${corner.rankText} ${corner.suitText}` : corner.rankText;
       const sid = board[slot.id];
@@ -3848,7 +3868,7 @@
         drawCorners(x + 7 * k, y + 7 * k, cardW - 14 * k, cardH - 14 * k, 12 * k, Math.max(1, 1.2 * k), 'rgba(226, 204, 160, 0.45)');
         ctx.beginPath();
         ctx.arc(x + cardW / 2, y + cardH / 2, cardW * 0.23, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(226, 204, 160, 0.26)';
+        ctx.strokeStyle = 'rgba(226, 204, 160, 0.28)';
         ctx.lineWidth = Math.max(1, 1.3 * k);
         ctx.stroke();
         ctx.fillStyle = 'rgba(226, 204, 160, 0.55)';
@@ -3866,55 +3886,85 @@
       ctx.save();
       drawRoundRect(ctx, x, y, cardW, cardH, radius);
       ctx.clip();
-      ctx.fillStyle = '#0e111f';
+      ctx.fillStyle = '#0d101c';
       ctx.fillRect(x, y, cardW, cardH);
 
+      // 封面环境色晕染（小尺寸双线性插值放大，全端视觉一致）
       if (img) {
+        ambientCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+        ambientCtx.imageSmoothingEnabled = true;
+        ambientCtx.imageSmoothingQuality = 'high';
+        ambientCtx.drawImage(img, 0, 0, ambientCanvas.width, ambientCanvas.height);
         ctx.save();
-        ctx.globalAlpha = 0.6;
-        ctx.filter = `blur(${Math.max(14, Math.round(24 * k))}px) saturate(1.8) brightness(0.9)`;
-        ctx.drawImage(img, x - 24, y - 24, cardW + 48, cardH + 48);
+        ctx.globalAlpha = 0.72;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(ambientCanvas, x - 18 * k, y - 18 * k, cardW + 36 * k, cardH + 36 * k);
         ctx.restore();
       }
 
+      // 磨砂暗幕 + 亚麻布纹肌理（与网页 .card-texture 一致）
       const shade = ctx.createLinearGradient(0, y, 0, y + cardH);
-      shade.addColorStop(0, 'rgba(10,12,22,0.5)');
-      shade.addColorStop(0.5, 'rgba(10,12,22,0.1)');
-      shade.addColorStop(1, 'rgba(8,10,18,0.88)');
+      shade.addColorStop(0, 'rgba(10, 12, 22, 0.55)');
+      shade.addColorStop(0.45, 'rgba(10, 12, 22, 0.08)');
+      shade.addColorStop(1, 'rgba(6, 8, 16, 0.84)');
       ctx.fillStyle = shade;
       ctx.fillRect(x, y, cardW, cardH);
+      if (weavePattern) {
+        ctx.fillStyle = weavePattern;
+        ctx.fillRect(x, y, cardW, cardH);
+      }
 
-      // 顶部点数与花色
-      ctx.fillStyle = slot.color;
-      const liveReserve = sv.isLive ? Math.round(76 * k) : 0;
+      // 拉丝烫金内框 + 四角定位线
+      const innerInset = Math.max(3, Math.round(5 * k));
+      drawRoundRect(ctx, x + innerInset, y + innerInset, cardW - innerInset * 2, cardH - innerInset * 2, Math.max(4, radius - innerInset));
+      ctx.strokeStyle = 'rgba(226, 204, 160, 0.34)';
+      ctx.lineWidth = Math.max(1, 1.1 * k);
+      ctx.stroke();
+      drawCorners(x + innerInset, y + innerInset, cardW - innerInset * 2, cardH - innerInset * 2, 12 * k, Math.max(1.2, 1.8 * k), 'rgba(244, 228, 193, 0.9)');
+
+      // 顶部点数与花色（带辉光，与网页 .card-rank-tag 一致）
+      const liveReserve = sv.isLive ? Math.round(78 * k) : 0;
       const maxCornerW = cardW - pad * 2 - liveReserve;
-      const cornerFs = Math.round((cornerText.length > 6 ? 20 : 25) * k);
+      const cornerFs = Math.round((cornerText.length > 6 ? 21 : 27) * k);
       ctx.font = `${hasCjk(cornerText) || cornerText.length > 6 ? 600 : 700} ${cornerFs}px ${hasCjk(cornerText) ? FONT_UI : FONT_POKER}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(truncateText(ctx, cornerText, maxCornerW), x + pad, headMidY);
+      glowText(truncateText(ctx, cornerText, maxCornerW), x + pad, headMidY, slot.color, Math.max(4, 8 * k));
 
+      // LIVE 胶囊标记（与网页 .card-live-pill 一致）
       if (sv.isLive) {
+        const liveFs = Math.max(10, Math.round(16 * k));
+        ctx.font = `600 ${liveFs}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        const pillW = Math.round(ctx.measureText('LIVE').width + 16 * k);
+        const pillH = Math.round(liveFs + 8 * k);
+        const pillX = x + cardW - pad - pillW;
+        const pillY = headMidY - pillH / 2;
+        drawRoundRect(ctx, pillX, pillY, pillW, pillH, Math.max(2, Math.round(3 * k)));
+        ctx.fillStyle = 'rgba(18, 14, 8, 0.68)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(240, 194, 123, 0.58)';
+        ctx.lineWidth = Math.max(1, 1.2 * k);
+        ctx.stroke();
         ctx.fillStyle = '#f0c27b';
-        ctx.font = `600 ${Math.max(10, Math.round(15 * k))}px monospace`;
-        ctx.textAlign = 'right';
-        ctx.fillText('LIVE', x + cardW - pad, headMidY);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('LIVE', pillX + pillW / 2, headMidY + 0.5 * k);
       }
 
-      // 1:1 封面画芯
-      const artX = x + pad;
-      const artR = Math.max(6, Math.round(10 * k));
+      // 1:1 封面画芯（留白装裱 + 金色细框，与网页 .card-art-frame 一致）
+      const artR = Math.max(4, Math.round(6 * k));
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
       ctx.shadowBlur = 14 * k;
       ctx.shadowOffsetY = 5 * k;
-      drawRoundRect(ctx, artX - 4 * k, artY - 4 * k, artS + 8 * k, artS + 8 * k, artR + 3 * k);
+      drawRoundRect(ctx, artX - 4 * k, artY - 4 * k, artS + 8 * k, artS + 8 * k, artR + 2 * k);
       ctx.fillStyle = 'rgba(6, 8, 14, 0.92)';
       ctx.fill();
       ctx.restore();
-      drawRoundRect(ctx, artX - 4 * k, artY - 4 * k, artS + 8 * k, artS + 8 * k, artR + 3 * k);
-      ctx.strokeStyle = goldGrad(artX, artY, artS, artS, 0.55);
-      ctx.lineWidth = Math.max(1, 1.4 * k);
+      drawRoundRect(ctx, artX - 4 * k, artY - 4 * k, artS + 8 * k, artS + 8 * k, artR + 2 * k);
+      ctx.strokeStyle = 'rgba(226, 204, 160, 0.38)';
+      ctx.lineWidth = Math.max(1, 1.2 * k);
       ctx.stroke();
 
       ctx.save();
@@ -3937,53 +3987,53 @@
       ctx.restore();
 
       drawRoundRect(ctx, artX, artY, artS, artS, artR);
-      ctx.strokeStyle = 'rgba(244, 228, 193, 0.5)';
-      ctx.lineWidth = Math.max(1, 1.5 * k);
+      ctx.strokeStyle = 'rgba(244, 228, 193, 0.55)';
+      ctx.lineWidth = Math.max(1, 1.3 * k);
       ctx.stroke();
 
-      // 底部歌名
-      const footerTop = artY + artS;
-      const footerH = y + cardH - footerTop;
+      // 底部歌名（与网页 .card-title-jp / .card-title-zh 一致）
+      const footerTop = artY + artS + Math.round(5 * k);
+      const footerH = y + cardH - innerInset - footerTop;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const divY = footerTop + 8 * k;
+      const divY = footerTop + Math.round(4 * k);
       const dg = ctx.createLinearGradient(x + cardW * 0.18, 0, x + cardW * 0.82, 0);
       dg.addColorStop(0, 'transparent'); dg.addColorStop(0.5, 'rgba(226, 204, 160, 0.6)'); dg.addColorStop(1, 'transparent');
       ctx.fillStyle = dg;
       ctx.fillRect(x + cardW * 0.18, divY, cardW * 0.64, Math.max(1, k));
-      ctx.fillStyle = '#f3efe6';
-      const titleFs = Math.max(13, Math.round(23 * k));
+
+      const titleFs = Math.max(13, Math.round(25 * k));
       ctx.font = `600 ${titleFs}px ${FONT_UI}`;
-      const jpY = sv.zh ? footerTop + footerH * 0.36 : footerTop + footerH * 0.50;
+      const jpY = sv.zh ? footerTop + footerH * 0.38 : footerTop + footerH * 0.52;
       ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-      ctx.shadowBlur = 3 * k;
-      ctx.fillStyle = goldTextGrad(jpY, titleFs);
-      ctx.fillText(truncateText(ctx, sv.title, cardW - Math.round(24 * k)), x + cardW / 2, jpY);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+      ctx.shadowBlur = 2 * k;
+      ctx.shadowOffsetY = 1 * k;
+      ctx.fillStyle = '#f4e4c1';
+      ctx.fillText(truncateText(ctx, sv.title, cardW - pad * 2), x + cardW / 2, jpY);
       ctx.restore();
 
       if (sv.zh) {
         ctx.fillStyle = 'rgba(226, 204, 160, 0.72)';
-        const zhFs = Math.max(11, Math.round(18 * k));
+        const zhFs = Math.max(11, Math.round(19 * k));
         ctx.font = `400 ${zhFs}px ${FONT_UI}`;
-        ctx.fillText(truncateText(ctx, sv.zh, cardW - Math.round(24 * k)), x + cardW / 2, footerTop + footerH * 0.72);
+        ctx.fillText(truncateText(ctx, sv.zh, cardW - pad * 2), x + cardW / 2, footerTop + footerH * 0.74);
       }
 
       ctx.restore();
 
       // 外框
       drawRoundRect(ctx, x, y, cardW, cardH, radius);
-      if (slot.id === 'joker_color') ctx.strokeStyle = 'rgba(244, 214, 152, 0.62)';
-      else if (slot.id === 'joker_bw') ctx.strokeStyle = 'rgba(206, 216, 236, 0.52)';
-      else ctx.strokeStyle = 'rgba(226, 204, 160, 0.42)';
-      ctx.lineWidth = Math.max(1.8, 2.4 * k);
+      if (slot.id === 'joker_color') ctx.strokeStyle = 'rgba(244, 214, 152, 0.72)';
+      else if (slot.id === 'joker_bw') ctx.strokeStyle = 'rgba(206, 216, 236, 0.58)';
+      else ctx.strokeStyle = 'rgba(226, 204, 160, 0.6)';
+      ctx.lineWidth = Math.max(1.5, 2.2 * k);
       ctx.stroke();
       if (slot.id !== 'joker_bw') {
         drawRoundRect(ctx, x, y, cardW, cardH, radius);
-        ctx.strokeStyle = goldGrad(x, y, cardW, cardH, slot.id === 'joker_color' ? 0.95 : 0.55);
+        ctx.strokeStyle = goldGrad(x, y, cardW, cardH, slot.id === 'joker_color' ? 0.95 : 0.6);
         ctx.stroke();
       }
-      drawCorners(x + 5 * k, y + 5 * k, cardW - 10 * k, cardH - 10 * k, 12 * k, Math.max(1, 1.6 * k), 'rgba(244, 228, 193, 0.85)');
     }
 
     function drawBackground(W, H) {
