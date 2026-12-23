@@ -1957,6 +1957,22 @@
       letter-spacing: 0.02em;
     }
   }
+
+  /* ===== 竖排行标（点数 / JOKER 行） ===== */
+  .row-label { overflow: hidden; }
+  .row-label .vtext {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    max-height: 100%;
+    line-height: 1.1;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: clamp(12px, 1.6vw, 15px);
+  }
+  .row-label .vt-upright { text-orientation: upright; letter-spacing: 0.18em; }
+  .row-label .vt-rotate { text-orientation: mixed; transform: rotate(180deg); font-family: var(--font-poker); letter-spacing: 0.16em; }
 </style>
 </head>
 <body>
@@ -2092,6 +2108,14 @@
         <span>同步点数文本到卡牌左上角<small>关闭时仅修改行标，卡牌左上角保持原点数</small></span>
         <input type="checkbox" class="switch-input" id="syncRankToggle" />
       </label>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">JOKER 行点数标（展板左侧 / 导出图 JOKER 行的标签，支持多字竖排）</label>
+      <div class="label-cell">
+        <span class="label-cell-badge" style="color:#f4d698;">J</span>
+        <input type="text" class="field-input" id="lbl_joker_row" placeholder="JOKER" />
+      </div>
     </div>
 
     <div class="field-group">
@@ -2287,6 +2311,7 @@
       suits: { S: '♠', H: '♥', C: '♣', D: '♦' },
       ranks: Object.fromEntries(RANKS.map(r => [r, r])),
       jokers: { joker_color: 'JOKER', joker_bw: 'JOKER' },
+      jokerRow: 'JOKER',
       syncSuitToCard: false,
       syncRankToCard: false,
       visibleRanks: DEFAULT_VISIBLE_RANKS,
@@ -2345,6 +2370,7 @@
       suits: { ...def.suits, ...(raw.suits || {}) },
       ranks: { ...def.ranks, ...(raw.ranks || {}) },
       jokers: { ...def.jokers, ...(raw.jokers || {}) },
+      jokerRow: (typeof raw.jokerRow === 'string' && raw.jokerRow.trim() !== '') ? raw.jokerRow.trim() : def.jokerRow,
       syncSuitToCard: !!raw.syncSuitToCard,
       syncRankToCard: !!raw.syncRankToCard,
       visibleRanks: clampVisibleRanks(raw.visibleRanks),
@@ -2390,6 +2416,22 @@
     return (v !== undefined && v.trim() !== '') ? v.trim() : 'JOKER';
   }
 
+  function getJokerRowText() {
+    const v = labelsConfig.jokerRow;
+    return (typeof v === 'string' && v.trim() !== '') ? v.trim() : 'JOKER';
+  }
+
+  // 竖排文本：中日文逐字直立；英文/数字多字符整体旋转（自下而上阅读）；单字与短数字保持横排
+  function makeVertText(text) {
+    const chars = Array.from(text || '');
+    const cjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(text || '');
+    const span = document.createElement('span');
+    span.textContent = text;
+    if (chars.length <= 1 || (!cjk && chars.length <= 2)) return span;
+    span.className = cjk ? 'vtext vt-upright' : 'vtext vt-rotate';
+    return span;
+  }
+
   function getCardCornerDisplay(slot) {
     if (!slot.suit) {
       return { rankText: getJokerText(slot.id), suitText: '' };
@@ -2404,6 +2446,7 @@
     if (labelsConfig.syncSuitToCard || labelsConfig.syncRankToCard) return true;
     if (clampVisibleRanks(labelsConfig.visibleRanks) !== DEFAULT_VISIBLE_RANKS) return true;
     if ((labelsConfig.exportSlogan || '').trim() !== '') return true;
+    if (getJokerRowText() !== def.jokerRow) return true;
     for (const k of Object.keys(def.suits)) {
       if (getSuitHeaderText(k) !== def.suits[k]) return true;
     }
@@ -2803,8 +2846,10 @@
     const jLabel = document.createElement('div');
     jLabel.className = 'row-label';
     jLabel.title = '点击编辑 JOKER 文本';
-    jLabel.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="1.5"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/></svg>';
-    jLabel.addEventListener('click', () => openLabelModal('lbl_joker_color'));
+    jLabel.title = '点击编辑 JOKER 行标文本';
+    jLabel.appendChild(makeVertText(getJokerRowText()));
+    const _unusedJokerIcon = '<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="1.5"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/></svg>';
+    jLabel.addEventListener('click', () => openLabelModal('lbl_joker_row'));
     boardGrid.appendChild(jLabel);
     boardGrid.appendChild(document.createElement('div'));
     boardGrid.appendChild(createSlotEl(ALL_SLOTS[0]));
@@ -2830,7 +2875,7 @@
       const rl = document.createElement('div');
       const rlIsCjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(text);
       rl.className = 'row-label' + (text.length > 2 ? ' has-long-text' : (rlIsCjk ? ' has-cjk' : ''));
-      rl.textContent = text;
+      rl.appendChild(makeVertText(text));
       rl.title = '点击编辑点数文本';
       rl.addEventListener('click', () => openLabelModal(`lbl_rank_${r}`));
       boardGrid.appendChild(rl);
@@ -3535,6 +3580,7 @@
   function openLabelModal(focusInputId) {
     $('syncSuitToggle').checked = !!labelsConfig.syncSuitToCard;
     $('syncRankToggle').checked = !!labelsConfig.syncRankToCard;
+    $('lbl_joker_row').value = getJokerRowText();
     $('lbl_joker_color').value = getJokerText('joker_color');
     $('lbl_joker_bw').value = getJokerText('joker_bw');
     for (const s of SUITS) {
@@ -3572,6 +3618,7 @@
     next.visibleRanks = clampVisibleRanks(labelsConfig.visibleRanks);
     next.syncSuitToCard = $('syncSuitToggle').checked;
     next.syncRankToCard = $('syncRankToggle').checked;
+    next.jokerRow = $('lbl_joker_row').value.trim() || 'JOKER';
     next.jokers.joker_color = $('lbl_joker_color').value.trim() || 'JOKER';
     next.jokers.joker_bw = $('lbl_joker_bw').value.trim() || 'JOKER';
     for (const s of SUITS) {
@@ -3832,6 +3879,119 @@
     wCtx.fillRect(0, 6, 12, 1);
     const weavePattern = ctx.createPattern(weaveCanvas, 'repeat');
 
+    // 横向花饰标题：渐隐金线 — 菱形 — 文字 — 菱形 — 渐隐金线（调用前先设置 ctx.font）
+    function drawFlourish(cx, cy, w, text, color, gapPx, strong) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(text).width;
+      const half = tw / 2 + gapPx;
+      const lineLen = Math.max(8, w / 2 - half - 10);
+      [-1, 1].forEach((dir) => {
+        const x0 = cx + dir * half;
+        const x1 = cx + dir * (half + lineLen);
+        const g = ctx.createLinearGradient(x0, 0, x1, 0);
+        g.addColorStop(0, 'rgba(244, 228, 193, 0.85)');
+        g.addColorStop(1, 'rgba(226, 204, 160, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(Math.min(x0, x1), cy - 0.75, Math.abs(x1 - x0), 1.5);
+        // 下层细线
+        const g2 = ctx.createLinearGradient(x0, 0, x1, 0);
+        g2.addColorStop(0, 'rgba(226, 204, 160, 0.4)');
+        g2.addColorStop(1, 'rgba(226, 204, 160, 0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(Math.min(x0, x1) + (dir > 0 ? 6 : 0), cy + 5, Math.abs(x1 - x0) - 6, 1);
+        drawDiamond(cx + dir * (half - 3), cy, 3.2);
+      });
+      ctx.fillStyle = color;
+      if (strong) glowText(text, cx, cy + 1, color, 16);
+      else { ctx.shadowColor = color; ctx.shadowBlur = 8; ctx.fillText(text, cx, cy + 1); }
+      ctx.restore();
+    }
+
+    // 纵向花饰：上下渐隐金线 + 中央徽章。单字用圆形徽章；多字用竖直胶囊（中日文逐字竖排，英文数字旋转竖排）
+    function drawSpine(cx, y, h, text, font, color, r) {
+      ctx.save();
+      const cy = y + h / 2;
+      const pad = 12;
+      const chars = Array.from(text || '');
+      const isCjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(text || '');
+      const circle = chars.length <= 1 || (!isCjk && chars.length <= 2);
+      let fs = parseFloat((font.match(/(\d+(?:\.\d+)?)px/) || [0, 20])[1]);
+      ctx.font = font;
+      const step0 = 1.18;
+      const maxCapH = h - 2 * (pad + 24);
+      let capH = 2 * r;
+      const capW = 2 * r;
+      if (!circle) {
+        const lenOf = (f) => isCjk
+          ? chars.length * f * step0 + f * 1.1
+          : (ctx.font = font.replace(/(\d+(?:\.\d+)?)px/, f + 'px'), ctx.measureText(text).width + f * 1.6);
+        let len = lenOf(fs);
+        if (len > maxCapH) {
+          fs = Math.max(10, fs * maxCapH / len);
+          len = lenOf(fs);
+        }
+        capH = Math.max(2 * r, Math.min(len, maxCapH));
+      }
+      const half = capH / 2;
+      const shape = (inset) => {
+        if (circle) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r - inset, 0, Math.PI * 2);
+        } else {
+          drawRoundRect(ctx, cx - capW / 2 + inset, cy - half + inset, capW - inset * 2, capH - inset * 2, capW / 2 - inset);
+        }
+      };
+      // 上下金线
+      [[y + 6, cy - half - pad], [y + h - 6, cy + half + pad]].forEach(([yEnd, yNear]) => {
+        const g = ctx.createLinearGradient(0, yNear, 0, yEnd);
+        g.addColorStop(0, 'rgba(244, 228, 193, 0.8)');
+        g.addColorStop(1, 'rgba(226, 204, 160, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - 0.75, Math.min(yNear, yEnd), 1.5, Math.abs(yEnd - yNear));
+        drawDiamond(cx, yNear + (yEnd < yNear ? 4 : -4), 3.2);
+      });
+      // 徽章底
+      shape(0);
+      const bg = ctx.createLinearGradient(cx - capW / 2, 0, cx + capW / 2, 0);
+      bg.addColorStop(0, 'rgba(36, 42, 70, 0.95)');
+      bg.addColorStop(0.5, 'rgba(24, 28, 50, 0.97)');
+      bg.addColorStop(1, 'rgba(10, 12, 22, 0.97)');
+      ctx.fillStyle = bg;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      shape(0);
+      ctx.strokeStyle = goldGrad(cx - capW / 2, cy - half, capW, capH, 0.85);
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      shape(4);
+      ctx.strokeStyle = 'rgba(226, 204, 160, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      // 文字
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      if (circle) {
+        ctx.font = font;
+        const t = truncateText(ctx, text || '', r * 1.7);
+        glowText(t, cx, cy + 1, color, 12);
+      } else if (isCjk) {
+        ctx.font = font.replace(/(\d+(?:\.\d+)?)px/, fs + 'px');
+        const step = fs * step0;
+        const start = cy - (chars.length - 1) * step / 2;
+        chars.forEach((ch, i) => glowText(ch, cx, start + i * step + 1, color, 10));
+      } else {
+        ctx.font = font.replace(/(\d+(?:\.\d+)?)px/, fs + 'px');
+        ctx.translate(cx, cy);
+        ctx.rotate(-Math.PI / 2);
+        glowText(text, 0, 1, color, 10);
+      }
+      ctx.restore();
+    }
     function drawCardSlot(slot, x, y, cardW, cardH) {
       const k = cardW / 320;
       const radius = Math.max(8, Math.round(14 * k));
@@ -4115,8 +4275,7 @@
       const colX = (c) => padX + rowLabelW + gap + c * (cardW + gap);
 
       // 大小王 + 左侧 JOKER 铭牌
-      drawPlate(padX, topTitleH, rowLabelW, cardH, 10, '#e2cca0', false);
-      drawDiamond(padX + rowLabelW / 2, topTitleH + cardH / 2, 8);
+      drawSpine(padX + rowLabelW / 2, topTitleH, cardH, getJokerRowText(), (hasCjk(getJokerRowText()) ? `600 20px ${FONT_UI}` : `700 20px Georgia, serif`), '#f4d698', 26);
       drawCardSlot(ALL_SLOTS[0], colX(1), topTitleH, cardW, cardH);
       drawCardSlot(ALL_SLOTS[1], colX(2), topTitleH, cardW, cardH);
 
@@ -4125,12 +4284,8 @@
       SUITS.forEach((s, idx) => {
         const x = colX(idx);
         const sText = getSuitHeaderText(s.key);
-        drawPlate(x, suitY, cardW, suitRowH, 10, s.color, true);
-        ctx.fillStyle = s.color;
-        ctx.font = hasCjk(sText) || sText.length > 2 ? `600 ${sText.length > 4 ? 20 : 24}px ${FONT_UI}` : `32px ${FONT_POKER}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        glowText(truncateText(ctx, sText, cardW - 48), x + cardW / 2, suitY + suitRowH / 2 + 1, s.color, 12);
+        ctx.font = hasCjk(sText) || sText.length > 2 ? `600 ${sText.length > 4 ? 20 : 24}px ${FONT_UI}` : `34px ${FONT_POKER}`;
+        drawFlourish(x + cardW / 2, suitY + suitRowH / 2, cardW, truncateText(ctx, sText, cardW - 120), s.color, 14, true);
       });
 
       // 保留的前 N 行字牌 + 左侧点数铭牌
@@ -4138,12 +4293,8 @@
       for (let rIdx = 0; rIdx < activeRanks.length; rIdx++) {
         const y = gridStartY + rIdx * (cardH + gap);
         const rText = getRankHeaderText(activeRanks[rIdx]);
-        drawPlate(padX, y, rowLabelW, cardH, 10, '#e2cca0', false);
-        ctx.fillStyle = '#f4e4c1';
-        ctx.font = hasCjk(rText) || rText.length > 2 ? `600 ${rText.length > 2 ? 18 : 24}px ${FONT_UI}` : `600 26px ${FONT_POKER}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        glowText(truncateText(ctx, rText, rowLabelW - 8), padX + rowLabelW / 2, y + cardH / 2, '#e2cca0', 8);
+        ctx.font = `600 22px ${FONT_POKER}`;
+        drawSpine(padX + rowLabelW / 2, y, cardH, rText, hasCjk(rText) || rText.length > 2 ? `600 ${rText.length > 2 ? 14 : 20}px ${FONT_UI}` : `700 26px ${FONT_POKER}`, '#e2cca0', 26);
 
         for (let cIdx = 0; cIdx < SUITS.length; cIdx++) {
           const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${SUITS[cIdx].key}_${activeRanks[rIdx]}`]];
@@ -4216,21 +4367,14 @@
       for (let rIdx = 0; rIdx < rankCols; rIdx++) {
         const x = rankColX(rIdx);
         const rText = getRankHeaderText(activeRanks[rIdx]);
-        drawPlate(x, topTitleH, cardW, rankRowH, 8, '#e2cca0', true);
-        ctx.fillStyle = '#f4e4c1';
-        ctx.font = hasCjk(rText) || rText.length > 2 ? `600 ${rText.length > 3 ? 18 : 22}px ${FONT_UI}` : `700 24px ${FONT_POKER}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(truncateText(ctx, rText, cardW - 18), x + cardW / 2, topTitleH + rankRowH / 2 + 1);
+        ctx.font = hasCjk(rText) || rText.length > 2 ? `600 ${rText.length > 3 ? 18 : 22}px ${FONT_UI}` : `700 26px ${FONT_POKER}`;
+        drawFlourish(x + cardW / 2, topTitleH + rankRowH / 2, cardW, truncateText(ctx, rText, cardW - 90), '#f4e4c1', 14);
       }
 
       // 右侧 JOKER 列标
-      drawPlate(jokerColX, topTitleH, cardW, rankRowH, 8, '#f4d698', true);
-      ctx.fillStyle = '#f4d698';
-      ctx.font = '700 20px Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('JOKER', jokerColX + cardW / 2, topTitleH + rankRowH / 2 + 1);
+      const jokerRowText = getJokerRowText();
+      ctx.font = hasCjk(jokerRowText) ? `600 22px ${FONT_UI}` : '700 22px Georgia, serif';
+      drawFlourish(jokerColX + cardW / 2, topTitleH + rankRowH / 2, cardW, truncateText(ctx, jokerRowText, cardW - 90), '#f4d698', 14);
 
       // 4 行花色 + 保留列的牌
       for (let sIdx = 0; sIdx < SUITS.length; sIdx++) {
@@ -4238,18 +4382,7 @@
         const y = suitRowY(sIdx);
         const sText = getSuitHeaderText(s.key);
 
-        drawPlate(padX, y, suitColW, cardH, 12, s.color, false);
-        drawCorners(padX + 8, y + 8, suitColW - 16, cardH - 16, 10, 1.4, 'rgba(244, 228, 193, 0.6)');
-        ctx.fillStyle = s.color;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        if (sText.length <= 2) {
-          ctx.font = hasCjk(sText) ? `600 26px ${FONT_UI}` : `44px ${FONT_POKER}`;
-          glowText(sText, padX + suitColW / 2, y + cardH / 2, s.color, 18);
-        } else {
-          ctx.font = `600 20px ${FONT_UI}`;
-          glowText(truncateText(ctx, sText, suitColW - 16), padX + suitColW / 2, y + cardH / 2, s.color, 12);
-        }
+        drawSpine(padX + suitColW / 2, y, cardH, sText, sText.length <= 2 ? (hasCjk(sText) ? `600 30px ${FONT_UI}` : `46px ${FONT_POKER}`) : `600 18px ${FONT_UI}`, s.color, 40);
 
         for (let rIdx = 0; rIdx < rankCols; rIdx++) {
           const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${s.key}_${activeRanks[rIdx]}`]];
