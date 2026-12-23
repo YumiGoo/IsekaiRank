@@ -1881,11 +1881,6 @@
       font-size: 9.5px;
       padding: 1px 3.5px;
     }
-    #renameSchemeBtn {
-      width: 26px !important;
-      height: 26px !important;
-      flex-shrink: 0;
-    }
     .rows-select {
       height: 26px;
       font-size: 11.5px;
@@ -1982,9 +1977,6 @@
         <button class="glow-tab scheme-tab" data-scheme="2"><span class="scheme-name">方案 3</span><span class="scheme-badge">0</span></button>
         <button class="glow-tab scheme-tab" data-scheme="3"><span class="scheme-name">方案 4</span><span class="scheme-badge">0</span></button>
       </div>
-      <button class="btn btn-icon" id="renameSchemeBtn" title="重命名当前方案" style="height:28px;width:28px;">
-        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-      </button>
     </div>
     <div class="rows-control">
       <span class="hide-md">保留前</span>
@@ -2143,6 +2135,11 @@
       <div class="label-grid-ranks" id="rankLabelInputs"></div>
     </div>
 
+    <div class="field-group">
+      <label class="field-label">导出图副标题 / 扫码文案（留空则使用默认文案）</label>
+      <input type="text" class="field-input" id="lbl_export_slogan" placeholder="例：五十四章 · 情緒牌譜 · 扫码启封，执牌観測" />
+    </div>
+
     <div class="modal-footer">
       <button class="btn" id="resetLabelsBtn">恢复默认</button>
       <button class="btn btn-gold" id="saveLabelsBtn">保存并应用</button>
@@ -2293,6 +2290,7 @@
       syncSuitToCard: false,
       syncRankToCard: false,
       visibleRanks: DEFAULT_VISIBLE_RANKS,
+      exportSlogan: '',
     };
   }
 
@@ -2350,6 +2348,7 @@
       syncSuitToCard: !!raw.syncSuitToCard,
       syncRankToCard: !!raw.syncRankToCard,
       visibleRanks: clampVisibleRanks(raw.visibleRanks),
+      exportSlogan: typeof raw.exportSlogan === 'string' ? raw.exportSlogan.trim() : '',
     };
   }
 
@@ -2404,6 +2403,7 @@
     const def = makeDefaultLabels();
     if (labelsConfig.syncSuitToCard || labelsConfig.syncRankToCard) return true;
     if (clampVisibleRanks(labelsConfig.visibleRanks) !== DEFAULT_VISIBLE_RANKS) return true;
+    if ((labelsConfig.exportSlogan || '').trim() !== '') return true;
     for (const k of Object.keys(def.suits)) {
       if (getSuitHeaderText(k) !== def.suits[k]) return true;
     }
@@ -2574,20 +2574,6 @@
         if (!tab) return;
         const idx = parseInt(tab.dataset.scheme, 10);
         if (!isNaN(idx)) switchScheme(idx);
-      });
-    }
-
-    const renameBtn = $('renameSchemeBtn');
-    if (renameBtn) {
-      renameBtn.addEventListener('click', () => {
-        const cur = schemes[activeSchemeIdx];
-        const nextName = prompt('输入当前方案名称（最多 10 字）：', cur.name);
-        if (nextName === null) return;
-        const trimmed = nextName.trim().slice(0, 10);
-        cur.name = trimmed || `方案 ${activeSchemeIdx + 1}`;
-        saveSchemes();
-        renderSchemeTabs();
-        showToast(`已重命名为「${cur.name}」`);
       });
     }
   })();
@@ -3557,6 +3543,9 @@
     for (const r of RANKS) {
       $(`lbl_rank_${r}`).value = getRankHeaderText(r);
     }
+    if ($('lbl_export_slogan')) {
+      $('lbl_export_slogan').value = (labelsConfig.exportSlogan || '').trim();
+    }
     $('labelModal').classList.add('open');
     if (focusInputId && $(focusInputId)) {
       setTimeout(() => {
@@ -3590,6 +3579,9 @@
     }
     for (const r of RANKS) {
       next.ranks[r] = $(`lbl_rank_${r}`).value.trim() || r;
+    }
+    if ($('lbl_export_slogan')) {
+      next.exportSlogan = $('lbl_export_slogan').value.trim();
     }
     labelsConfig = next;
     saveLabelsConfig();
@@ -4069,9 +4061,37 @@
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, W, H);
 
-      const n = Math.round(W * H / 900);
+      // 细金天体仪星轨（与网页 #bgCanvas 一致）
+      ctx.save();
+      ctx.strokeStyle = 'rgba(226, 204, 160, 0.065)';
+      ctx.lineWidth = Math.max(1.2, W / 1200);
+      const minDim = Math.min(W, H);
+      const cx = W * 0.42;
+      const cy = H * 0.22;
+      [minDim * 0.22, minDim * 0.38, minDim * 0.56].forEach(rad => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // 暖金星点（与网页 #bgCanvas 星点一致）
+      const starCount = Math.max(90, Math.round((W * H) / 26000));
+      for (let i = 0; i < starCount; i++) {
+        const sx = Math.random() * W;
+        const sy = Math.random() * H;
+        const sr = (Math.random() * 1.4 + 0.5) * Math.max(1, W / 1400);
+        const sa = Math.random() * 0.48 + 0.16;
+        ctx.fillStyle = `rgba(244, 232, 208, ${sa.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 细微胶片颗粒
+      const n = Math.round(W * H / 1200);
       for (let i = 0; i < n; i++) {
-        ctx.fillStyle = 'rgba(255, 245, 224, ' + (Math.random() * 0.05) + ')';
+        ctx.fillStyle = 'rgba(255, 245, 224, ' + (Math.random() * 0.045) + ')';
         ctx.fillRect(Math.random() * W, Math.random() * H, 1.5, 1.5);
       }
     }
@@ -4085,7 +4105,7 @@
       const cardW = Math.floor((W - padX * 2 - rowLabelW - gap * 4) / 4);
       const cardH = Math.floor(cardW * 1.5);
       const suitRowH = 62;
-      const footerH = 210;
+      const footerH = 216;
       const totalH = topTitleH + cardH + gap + suitRowH + gap + activeRanks.length * (cardH + gap) + footerH;
 
       canvas.width = W;
@@ -4094,7 +4114,9 @@
 
       const colX = (c) => padX + rowLabelW + gap + c * (cardW + gap);
 
-      // 大小王
+      // 大小王 + 左侧 JOKER 铭牌
+      drawPlate(padX, topTitleH, rowLabelW, cardH, 10, '#e2cca0', false);
+      drawDiamond(padX + rowLabelW / 2, topTitleH + cardH / 2, 8);
       drawCardSlot(ALL_SLOTS[0], colX(1), topTitleH, cardW, cardH);
       drawCardSlot(ALL_SLOTS[1], colX(2), topTitleH, cardW, cardH);
 
@@ -4111,16 +4133,17 @@
         glowText(truncateText(ctx, sText, cardW - 48), x + cardW / 2, suitY + suitRowH / 2 + 1, s.color, 12);
       });
 
-      // 保留的前 N 行字牌
+      // 保留的前 N 行字牌 + 左侧点数铭牌
       const gridStartY = suitY + suitRowH + gap;
       for (let rIdx = 0; rIdx < activeRanks.length; rIdx++) {
         const y = gridStartY + rIdx * (cardH + gap);
         const rText = getRankHeaderText(activeRanks[rIdx]);
-        ctx.fillStyle = 'rgba(226, 204, 160, 0.72)';
+        drawPlate(padX, y, rowLabelW, cardH, 10, '#e2cca0', false);
+        ctx.fillStyle = '#f4e4c1';
         ctx.font = hasCjk(rText) || rText.length > 2 ? `600 ${rText.length > 2 ? 18 : 24}px ${FONT_UI}` : `600 26px ${FONT_POKER}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(truncateText(ctx, rText, rowLabelW + 10), padX + rowLabelW / 2, y + cardH / 2);
+        glowText(truncateText(ctx, rText, rowLabelW - 8), padX + rowLabelW / 2, y + cardH / 2, '#e2cca0', 8);
 
         for (let cIdx = 0; cIdx < SUITS.length; cIdx++) {
           const slot = ALL_SLOTS[SLOT_INDEX_MAP[`${SUITS[cIdx].key}_${activeRanks[rIdx]}`]];
@@ -4146,18 +4169,24 @@
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#f4e4c1';
       ctx.font = `600 30px ${FONT_UI}`;
-      ctx.fillText('IsekaiRank', padX, qrY + 34);
+      ctx.fillText('IsekaiRank', padX, qrY + 18);
 
-      ctx.fillStyle = 'rgba(235, 229, 218, 0.68)';
-      ctx.font = `400 20px ${FONT_UI}`;
-      const portraitSubtitle = activeRanks.length === RANKS.length
+      ctx.fillStyle = 'rgba(235, 229, 218, 0.72)';
+      ctx.font = `400 19px ${FONT_UI}`;
+      const customSlogan = (labelsConfig.exportSlogan || '').trim();
+      const portraitSubtitle = customSlogan || (activeRanks.length === RANKS.length
         ? '五十四章 · 情緒牌譜 · 扫码启封，执牌観測'
-        : `${totalExportCards} 张 · 情緒牌譜 · 扫码启封，执牌観測`;
-      ctx.fillText(portraitSubtitle, padX, qrY + 76);
+        : `${totalExportCards} 张 · 情緒牌譜 · 扫码启封，执牌観測`);
+      ctx.fillText(truncateText(ctx, portraitSubtitle, W - padX * 2 - qrSize - 32), padX, qrY + 52);
 
       ctx.fillStyle = 'rgba(226, 204, 160, 0.85)';
-      ctx.font = '500 19px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillText(QR_SITE_URL, padX, qrY + 114);
+      ctx.font = '500 17px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText(QR_SITE_URL, padX, qrY + 86);
+
+      // 精简版图片版权署名，贴合分享图场景
+      ctx.fillStyle = 'rgba(235, 229, 218, 0.42)';
+      ctx.font = `400 14px ${FONT_UI}`;
+      ctx.fillText('非营利同人交流制图 · 曲目与封面著作权归属 ヰ世界情緒 / KAMITSUBAKI STUDIO 及各原作者所有', padX, qrY + 122);
     } else {
       // 横版：4 行花色 × N 列点数 + 右侧同尺寸双 JOKER 与二维码铭牌列
       const rankCols = activeRanks.length;
@@ -4274,7 +4303,8 @@
 
       ctx.fillStyle = 'rgba(244, 228, 193, 0.9)';
       ctx.font = `500 16px ${FONT_UI}`;
-      ctx.fillText('扫码启封 · 执牌観測', jokerColX + cardW / 2, qrY + qrSize + 44);
+      const landscapeSlogan = (labelsConfig.exportSlogan || '').trim() || '扫码启封 · 执牌観測';
+      ctx.fillText(truncateText(ctx, landscapeSlogan, cardW - 18), jokerColX + cardW / 2, qrY + qrSize + 44);
 
       ctx.fillStyle = 'rgba(226, 204, 160, 0.68)';
       ctx.font = '400 12px ui-monospace, SFMono-Regular, Menlo, monospace';
