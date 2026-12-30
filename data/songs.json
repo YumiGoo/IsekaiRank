@@ -3023,5 +3023,16 @@
     "artist": "ヰ世界情緒 -Isekaijoucho-",
     "cover": "./covers/vwp_f4593abd.webp",
     "source": "local"
+  },
+  {
+    "id": "cov_ee157803",
+    "title": "シャンティ /",
+    "zh": "",
+    "category": "cover",
+    "isLive": false,
+    "liveName": "",
+    "artist": "ヰ世界情緒 -Isekaijoucho-",
+    "cover": "./covers/cov_ee157803.webp",
+    "source": "local"
   }
 ]
